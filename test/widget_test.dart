@@ -1,30 +1,24 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:new_flutter_test/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('HospitOS App smokescreen test - initialization', (WidgetTester tester) async {
+    // 1. Wrap your widget in a ProviderScope just like in main.dart 
+    // to prevent Riverpod errors.
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: HospitOS(),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // 2. Because GoRouter/routing initializes asynchronously, 
+    // pumpAndSettle waits for all animations and routing to finish.
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // 3. Verify that your app actually loads its initial screen.
+    // Replace 'HospitOS' with text that actually exists on your initial landing page.
+    expect(find.text('HospitOS'), findsOneWidget); 
   });
 }
