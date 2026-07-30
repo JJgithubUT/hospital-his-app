@@ -1,0 +1,10 @@
+# Add patterns to ignore here, one per line
+# Example:
+# *.log
+# tmp/
+
+pubspec.lock
+/web
+/android
+.repomixignore
+repomix.config.json
