@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:new_flutter_test/core/theme/app_theme.dart';
 import 'package:new_flutter_test/core/utils/models.dart';
+import 'package:new_flutter_test/core/utils/responsive.dart';
 
 // ── Status tag chip ───────────────────────────────────────────────────────────
 class StatusTag extends StatelessWidget {
@@ -28,15 +29,17 @@ class _TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = Responsive.scale(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: 7 * scale, vertical: 2 * scale),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(3),
       ),
       child: Text(
         label,
-        style: AppTextStyles.mono(size: 9, weight: FontWeight.w700, color: fg),
+        style: AppTextStyles.mono(size: 9, weight: FontWeight.w700, color: fg)
+            .scaledBy(scale),
       ),
     );
   }
@@ -48,15 +51,16 @@ class MutedTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = Responsive.scale(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: 7 * scale, vertical: 2 * scale),
       decoration: BoxDecoration(
         color: AppColors.surface3,
         borderRadius: BorderRadius.circular(3),
       ),
       child: Text(
         label,
-        style: AppTextStyles.mono(size: 9, color: AppColors.muted),
+        style: AppTextStyles.mono(size: 9, color: AppColors.muted).scaledBy(scale),
       ),
     );
   }
@@ -96,17 +100,20 @@ class _PulsingDotState extends State<PulsingDot>
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
-        opacity: _anim,
-        child: Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: BoxDecoration(
-            color: widget.color,
-            shape: BoxShape.circle,
-          ),
+  Widget build(BuildContext context) {
+    final scale = Responsive.scale(context);
+    return FadeTransition(
+      opacity: _anim,
+      child: Container(
+        width: widget.size * scale,
+        height: widget.size * scale,
+        decoration: BoxDecoration(
+          color: widget.color,
+          shape: BoxShape.circle,
         ),
-      );
+      ),
+    );
+  }
 }
 
 // ── Vital metric tile ─────────────────────────────────────────────────────────
@@ -130,8 +137,9 @@ class VitalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = Responsive.scale(context);
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(10 * scale),
       decoration: BoxDecoration(
         color: AppColors.surface2,
         borderRadius: BorderRadius.circular(8),
@@ -145,18 +153,19 @@ class VitalTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: AppTextStyles.uiCaption),
-                const Gap(2),
+                Text(label, style: AppTextStyles.uiCaption.scaledBy(scale)),
+                Gap(2 * scale),
                 RichText(
                   text: TextSpan(
                     text: value,
                     style: AppTextStyles.mono(
-                        size: 18, weight: FontWeight.w700, color: color),
+                            size: 18, weight: FontWeight.w700, color: color)
+                        .scaledBy(scale),
                     children: [
                       TextSpan(
                         text: '  $unit',
-                        style: AppTextStyles.mono(
-                            size: 9, color: AppColors.muted),
+                        style: AppTextStyles.mono(size: 9, color: AppColors.muted)
+                            .scaledBy(scale),
                       ),
                     ],
                   ),
@@ -166,7 +175,7 @@ class VitalTile extends StatelessWidget {
           ),
           if (alert)
             Text('↑',
-                style: AppTextStyles.mono(size: 12, color: color)),
+                style: AppTextStyles.mono(size: 12, color: color).scaledBy(scale)),
         ],
       ),
     );
@@ -179,14 +188,16 @@ class SectionHeader extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(
-          title.toUpperCase(),
-          style: AppTextStyles.mono(
-              size: 9, color: AppColors.muted),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final scale = Responsive.scale(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8 * scale),
+      child: Text(
+        title.toUpperCase(),
+        style: AppTextStyles.mono(size: 9, color: AppColors.muted).scaledBy(scale),
+      ),
+    );
+  }
 }
 
 // ── Stat card (dashboard summary numbers) ─────────────────────────────────────
@@ -204,8 +215,9 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = Responsive.scale(context);
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: EdgeInsets.symmetric(vertical: 10 * scale, horizontal: 8 * scale),
       decoration: BoxDecoration(
         color: AppColors.surface2,
         borderRadius: BorderRadius.circular(8),
@@ -215,9 +227,10 @@ class StatCard extends StatelessWidget {
         children: [
           Text(value,
               style: AppTextStyles.mono(
-                  size: 22, weight: FontWeight.w700, color: color)),
-          const Gap(2),
-          Text(label, style: AppTextStyles.uiCaption),
+                      size: 22, weight: FontWeight.w700, color: color)
+                  .scaledBy(scale)),
+          Gap(2 * scale),
+          Text(label, style: AppTextStyles.uiCaption.scaledBy(scale)),
         ],
       ),
     );
@@ -239,41 +252,40 @@ class CriticalBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A0808),
-          border: Border.all(color: AppColors.red),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          children: [
-            PulsingDot(color: AppColors.red, size: 14),
-            const Gap(10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(message,
-                      style: AppTextStyles.ui(
-                          size: 11,
-                          weight: FontWeight.w700,
-                          color: AppColors.red)),
-                  Text(sub, style: AppTextStyles.uiCaption),
-                ],
-              ),
+    final scale = Responsive.scale(context);
+    final content = Container(
+      padding: EdgeInsets.symmetric(horizontal: 14 * scale, vertical: 10 * scale),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A0808),
+        border: Border.all(color: AppColors.red),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          PulsingDot(color: AppColors.red, size: 14),
+          Gap(10 * scale),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(message,
+                    style: AppTextStyles.ui(
+                            size: 11, weight: FontWeight.w700, color: AppColors.red)
+                        .scaledBy(scale)),
+                Text(sub, style: AppTextStyles.uiCaption.scaledBy(scale)),
+              ],
             ),
-            Text('VER →',
-                style: AppTextStyles.ui(
-                    size: 10,
-                    weight: FontWeight.w700,
-                    color: AppColors.red)),
-          ],
-        ),
+          ),
+          Text('VER →',
+              style: AppTextStyles.ui(
+                      size: 10, weight: FontWeight.w700, color: AppColors.red)
+                  .scaledBy(scale)),
+        ],
       ),
     );
+
+    if (onTap == null) return content;
+    return FocusableTap(onTap: onTap!, borderRadius: 10, child: content);
   }
 }
 
@@ -284,19 +296,24 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.color = AppColors.pink,
+    this.autofocus = false,
   });
 
   final String label;
   final VoidCallback onTap;
   final Color color;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final scale = Responsive.scale(context);
+    return FocusableTap(
       onTap: onTap,
+      borderRadius: 10,
+      autofocus: autofocus,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: EdgeInsets.symmetric(vertical: 14 * scale),
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(10),
@@ -305,11 +322,12 @@ class PrimaryButton extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: AppTextStyles.ui(
-              size: 13,
-              weight: FontWeight.w700,
-              color: color == AppColors.pink
-                  ? const Color(0xFF141414)
-                  : Colors.white),
+                  size: 13,
+                  weight: FontWeight.w700,
+                  color: color == AppColors.pink
+                      ? const Color(0xFF141414)
+                      : Colors.white)
+              .scaledBy(scale),
         ),
       ),
     );
