@@ -116,25 +116,21 @@ class DashboardScreen extends ConsumerWidget {
                 childAspectRatio: isWatch ? 3.4 : 1.8,
                 children: [
                   _ActionCard(
-                    emoji: '📷',
                     title: 'Escanear QR',
                     sub: 'Verificar paciente',
                     onTap: () {},
                   ),
                   _ActionCard(
-                    emoji: '📊',
                     title: 'Signos Vitales',
                     sub: 'Captura rápida',
                     onTap: () => context.go('/vitals/000-2204-B'),
                   ),
                   _ActionCard(
-                    emoji: '💊',
                     title: 'Medicamentos',
                     sub: 'Check-list turno',
                     onTap: () => context.go('/medications'),
                   ),
                   _ActionCard(
-                    emoji: '🛏',
                     title: 'Mis Camas',
                     sub: 'Piso 2',
                     onTap: () => context.go('/patients'),
@@ -199,13 +195,11 @@ class DashboardScreen extends ConsumerWidget {
 // ── Quick action card ─────────────────────────────────────────────────────────
 class _ActionCard extends StatelessWidget {
   const _ActionCard({
-    required this.emoji,
     required this.title,
     required this.sub,
     required this.onTap,
   });
 
-  final String emoji;
   final String title;
   final String sub;
   final VoidCallback onTap;
@@ -227,7 +221,7 @@ class _ActionCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(emoji, style: TextStyle(fontSize: 20 * scale)),
+            //Text(emoji, style: TextStyle(fontSize: 20 * scale)),
             Gap(4 * scale),
             Text(title,
                 style:
