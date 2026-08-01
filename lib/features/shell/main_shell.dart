@@ -108,26 +108,30 @@ class _WatchShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hPad = Responsive.screenPadding(context);
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             SizedBox(
               height: 30,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(tabs.length, (i) {
-                  final tab = tabs[i];
-                  final active = currentIndex == i;
-                  return GestureDetector(
-                    onTap: () => context.go(tab.path),
-                    child: Icon(
-                      active ? tab.activeIcon : tab.icon,
-                      color: active ? AppColors.pink : AppColors.muted,
-                      size: 15,
-                    ),
-                  );
-                }),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: hPad + 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: List.generate(tabs.length, (i) {
+                    final tab = tabs[i];
+                    final active = currentIndex == i;
+                    return GestureDetector(
+                      onTap: () => context.go(tab.path),
+                      child: Icon(
+                        active ? tab.activeIcon : tab.icon,
+                        color: active ? AppColors.pink : AppColors.muted,
+                        size: 15,
+                      ),
+                    );
+                  }),
+                ),
               ),
             ),
             Expanded(child: child),

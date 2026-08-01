@@ -2,22 +2,40 @@ import 'package:flutter/material.dart';
 
 /// Tipos de dispositivo soportados por HospitOS.
 ///
-/// La detección se basa en el ancho lógico disponible (dp), que es la
-/// señal más fiable entre teléfono, reloj y TV (no todos reportan
-/// correctamente su "tipo de plataforma").
+/// La detección se basa en el ancho lógico disponible (dp) y, para
+/// distinguir reloj de teléfono, también en la relación de aspecto
+/// (los relojes Wear OS son ~1:1, los teléfonos en portrait son mucho
+/// más altos que anchos). No todos los dispositivos reportan
+/// correctamente su "tipo de plataforma", así que el tamaño/forma de
+/// la pantalla es la señal más fiable.
 enum DeviceType { watch, mobile, tablet, tv }
 
 class Responsive {
   Responsive._();
 
   // ── Breakpoints (ancho lógico en dp) ─────────────────────────────────────
-  static const double watchMax = 300;   // Wear OS / watchOS ≈ 180-260dp
+  // watchMax cubre Wear OS Small Round (384dp) y Large Round (450dp).
+  static const double watchMax = 450;
   static const double mobileMax = 600;  // Teléfono
   static const double tabletMax = 1000; // Tablet / plegable / Android TV chico
 
+  // Un reloj redondo o cuadrado tiene relación de aspecto ≈ 1:1.
+  // Esto evita falsos positivos con teléfonos angostos (360-414dp de
+  // ancho) que, en portrait, tienen una relación mucho más vertical.
+  static const double _squareAspectMin = 0.85;
+  static const double _squareAspectMax = 1.15;
+
+  static bool _isSquareish(Size size) {
+    if (size.height == 0) return false;
+    final aspect = size.width / size.height;
+    return aspect >= _squareAspectMin && aspect <= _squareAspectMax;
+  }
+
   static DeviceType deviceTypeOf(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    if (width <= watchMax) return DeviceType.watch;
+    final size = MediaQuery.sizeOf(context);
+    final width = size.width;
+
+    if (width <= watchMax && _isSquareish(size)) return DeviceType.watch;
     if (width <= mobileMax) return DeviceType.mobile;
     if (width <= tabletMax) return DeviceType.tablet;
     return DeviceType.tv;
@@ -29,6 +47,13 @@ class Responsive {
   static bool isTV(BuildContext c) => deviceTypeOf(c) == DeviceType.tv;
   static bool isLarge(BuildContext c) =>
       deviceTypeOf(c) == DeviceType.tablet || isTV(c);
+
+  /// True si el dispositivo es un reloj con pantalla redonda/cuadrada
+  /// (la gran mayoría de los Wear OS actuales, incluido Small Round
+  /// 384x384). Se usa para aplicar el "safe area" circular: contenido
+  /// centrado y con margen extra para que no quede recortado por la
+  /// curva del bisel.
+  static bool isRoundWatch(BuildContext c) => isWatch(c);
 
   /// Factor multiplicador para fuentes, iconos y espaciados.
   /// TV se ve típicamente desde 2-3m de distancia → todo debe ser más
@@ -46,12 +71,15 @@ class Responsive {
     }
   }
 
-  /// Ancho máximo de contenido. En TV/tablet centramos y limitamos el
-  /// ancho para que las tarjetas no se estiren de borde a borde en una
-  /// pantalla de 55".
+  /// Ancho máximo de contenido.
+  /// En reloj redondo: limitamos al ~84% del diámetro y centramos, para
+  /// que nada quede recortado bajo la curva del cristal.
+  /// En TV/tablet: limitamos y centramos para que las tarjetas no se
+  /// estiren de borde a borde en una pantalla grande.
   static double maxContentWidth(BuildContext context) {
     switch (deviceTypeOf(context)) {
       case DeviceType.watch:
+        return MediaQuery.sizeOf(context).width * 0.84;
       case DeviceType.mobile:
         return double.infinity;
       case DeviceType.tablet:
@@ -76,10 +104,12 @@ class Responsive {
   }
 
   /// Padding horizontal de pantalla según el dispositivo.
+  /// En reloj subimos un poco el padding base porque además se le suma
+  /// el recorte de maxContentWidth por la curva circular.
   static double screenPadding(BuildContext context) {
     switch (deviceTypeOf(context)) {
       case DeviceType.watch:
-        return 8;
+        return 10;
       case DeviceType.mobile:
         return 18;
       case DeviceType.tablet:
@@ -87,6 +117,15 @@ class Responsive {
       case DeviceType.tv:
         return 56;
     }
+  }
+
+  /// Padding vertical extra para reloj redondo: como la curva del
+  /// cristal también recorta arriba y abajo (no solo a los lados), el
+  /// primer y último elemento visible necesitan un poco más de aire
+  /// que en un dispositivo rectangular.
+  static double roundSafeVerticalPadding(BuildContext context) {
+    if (!isRoundWatch(context)) return 0;
+    return MediaQuery.sizeOf(context).width * 0.06;
   }
 }
 
@@ -97,8 +136,9 @@ extension ResponsiveTextStyle on TextStyle {
 }
 
 /// Envuelve el contenido de una pantalla: aplica padding adaptable y,
-/// en pantallas grandes (TV/tablet), centra y limita el ancho máximo
-/// para que el diseño no se vea "estirado".
+/// en pantallas grandes (TV/tablet) o en reloj redondo, centra y limita
+/// el ancho máximo para que el diseño no se vea "estirado" ni quede
+/// recortado por el bisel circular del reloj.
 class ResponsiveBody extends StatelessWidget {
   const ResponsiveBody({
     super.key,
@@ -113,12 +153,16 @@ class ResponsiveBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final vPad = Responsive.roundSafeVerticalPadding(context);
     final hPad = padding ??
-        EdgeInsets.symmetric(horizontal: Responsive.screenPadding(context));
+        EdgeInsets.symmetric(
+          horizontal: Responsive.screenPadding(context),
+          vertical: vPad,
+        );
 
     Widget content = Padding(padding: hPad, child: child);
 
-    if (Responsive.isLarge(context)) {
+    if (Responsive.isLarge(context) || Responsive.isRoundWatch(context)) {
       content = Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
