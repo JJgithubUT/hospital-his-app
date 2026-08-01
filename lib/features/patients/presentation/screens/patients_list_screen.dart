@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:new_flutter_test/core/theme/app_theme.dart';
 import 'package:new_flutter_test/core/utils/models.dart';
 import 'package:new_flutter_test/core/utils/providers.dart';
+import 'package:new_flutter_test/core/utils/responsive.dart';
 import 'package:new_flutter_test/core/utils/widgets.dart';
 
 class PatientsListScreen extends ConsumerStatefulWidget {
@@ -24,6 +25,12 @@ class _PatientsListState extends ConsumerState<PatientsListScreen> {
         ? patients
         : patients.where((p) => p.status == _filter).toList();
 
+    final scale = Responsive.scale(context);
+    final hPad = Responsive.screenPadding(context);
+    final isWatch = Responsive.isWatch(context);
+    final columns = Responsive.gridColumns(context, mobile: 1);
+    final useGrid = columns > 1;
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -31,50 +38,48 @@ class _PatientsListState extends ConsumerState<PatientsListScreen> {
           children: [
             // ── Header ──────────────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
-              child: Row(
-                children: [
-                  RichText(
-                    text: TextSpan(
-                      text: 'Mis Pacientes ',
-                      style: AppTextStyles.ui(size: 18, weight: FontWeight.w700),
-                      children: [
-                        TextSpan(
-                          text: '(${patients.length})',
-                          style: AppTextStyles.mono(size: 13, color: AppColors.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Gap(12),
-
-            // ── Search bar (static) ─────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.surface2,
-                  border: Border.all(color: AppColors.border),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
+              padding: EdgeInsets.fromLTRB(hPad, 16 * scale, hPad, 0),
+              child: RichText(
+                text: TextSpan(
+                  text: isWatch ? 'Pacientes ' : 'Mis Pacientes ',
+                  style: AppTextStyles.ui(size: 18, weight: FontWeight.w700).scaledBy(scale),
                   children: [
-                    const Icon(Icons.search, color: AppColors.muted, size: 16),
-                    const Gap(8),
-                    Text('Buscar paciente...', style: AppTextStyles.uiCaption),
+                    TextSpan(
+                      text: '(${patients.length})',
+                      style: AppTextStyles.mono(size: 13, color: AppColors.muted)
+                          .scaledBy(scale),
+                    ),
                   ],
                 ),
               ),
             ),
-            const Gap(12),
+            Gap(12 * scale),
+
+            // ── Search bar (oculta en reloj: no cabe un teclado útil) ────────
+            if (!isWatch)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: hPad),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 10 * scale),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface2,
+                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.search, color: AppColors.muted, size: 16 * scale),
+                      Gap(8 * scale),
+                      Text('Buscar paciente...', style: AppTextStyles.uiCaption.scaledBy(scale)),
+                    ],
+                  ),
+                ),
+              ),
+            if (!isWatch) Gap(12 * scale),
 
             // ── Filter chips ────────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: EdgeInsets.symmetric(horizontal: hPad),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -106,15 +111,34 @@ class _PatientsListState extends ConsumerState<PatientsListScreen> {
                 ),
               ),
             ),
-            const Gap(12),
+            Gap(12 * scale),
 
-            // ── List ────────────────────────────────────────────────────────
+            // ── Lista / grid ────────────────────────────────────────────────
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                itemCount: filtered.length,
-                separatorBuilder: (_, __) => const Gap(7),
-                itemBuilder: (_, i) => _PatientCard(patient: filtered[i]),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints:
+                      BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
+                  child: useGrid
+                      ? GridView.builder(
+                          padding: EdgeInsets.symmetric(horizontal: hPad),
+                          itemCount: filtered.length,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            mainAxisSpacing: 7,
+                            crossAxisSpacing: 7,
+                            childAspectRatio: 2.6,
+                          ),
+                          itemBuilder: (_, i) => _PatientCard(patient: filtered[i]),
+                        )
+                      : ListView.separated(
+                          padding: EdgeInsets.symmetric(horizontal: hPad),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, __) => Gap(7 * scale),
+                          itemBuilder: (_, i) => _PatientCard(patient: filtered[i]),
+                        ),
+                ),
               ),
             ),
           ],
@@ -138,10 +162,12 @@ class _PatientCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = patient.vitals;
-    return GestureDetector(
+    final scale = Responsive.scale(context);
+    return FocusableTap(
       onTap: () => context.go('/patients/${patient.id}'),
+      borderRadius: 10,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(12 * scale),
         decoration: BoxDecoration(
           color: AppColors.surface2,
           border: Border.all(color: _borderColor),
@@ -149,6 +175,7 @@ class _PatientCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Row(
               children: [
@@ -158,11 +185,14 @@ class _PatientCard extends StatelessWidget {
                     children: [
                       Text(
                         patient.name,
-                        style: AppTextStyles.ui(size: 11, weight: FontWeight.w700),
+                        style: AppTextStyles.ui(size: 11, weight: FontWeight.w700)
+                            .scaledBy(scale),
+                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         '${patient.roomLabel} · ${patient.diagnoses.join(' · ')}',
-                        style: AppTextStyles.uiCaption,
+                        style: AppTextStyles.uiCaption.scaledBy(scale),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -170,7 +200,7 @@ class _PatientCard extends StatelessWidget {
                 StatusTag(patient.status),
               ],
             ),
-            const Gap(5),
+            Gap(5 * scale),
             Row(
               children: [
                 Text(
@@ -180,15 +210,15 @@ class _PatientCard extends StatelessWidget {
                     color: patient.status == PatientStatus.critical
                         ? AppColors.red
                         : AppColors.green,
-                  ),
+                  ).scaledBy(scale),
                 ),
-                const Gap(10),
+                Gap(10 * scale),
                 Text(
                   'SpO₂ ${v.spo2}%',
                   style: AppTextStyles.mono(
                     size: 11,
                     color: v.spo2 < 90 ? AppColors.red : AppColors.blue,
-                  ),
+                  ).scaledBy(scale),
                 ),
               ],
             ),
@@ -213,10 +243,12 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final scale = Responsive.scale(context);
+    return FocusableTap(
       onTap: onTap,
+      borderRadius: 4,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: 10 * scale, vertical: 4 * scale),
         decoration: BoxDecoration(
           color: active ? AppColors.pink : AppColors.surface3,
           borderRadius: BorderRadius.circular(4),
@@ -227,7 +259,7 @@ class _FilterChip extends StatelessWidget {
             size: 9,
             weight: FontWeight.w700,
             color: active ? const Color(0xFF141414) : AppColors.muted,
-          ),
+          ).scaledBy(scale),
         ),
       ),
     );

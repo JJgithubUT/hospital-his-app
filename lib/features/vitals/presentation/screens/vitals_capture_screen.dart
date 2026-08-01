@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gap/gap.dart';
 import 'package:new_flutter_test/core/theme/app_theme.dart';
 import 'package:new_flutter_test/core/utils/providers.dart';
+import 'package:new_flutter_test/core/utils/responsive.dart';
 import 'package:new_flutter_test/core/utils/widgets.dart';
 
 class VitalsCaptureScreen extends ConsumerWidget {
@@ -15,6 +16,7 @@ class VitalsCaptureScreen extends ConsumerWidget {
     final patient = ref.watch(patientByIdProvider(patientId));
     if (patient == null) return const Scaffold();
     final v = patient.vitals;
+    final scale = Responsive.scale(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -22,16 +24,17 @@ class VitalsCaptureScreen extends ConsumerWidget {
           onTap: () => context.pop(),
           child: const Icon(Icons.arrow_back_ios, size: 18),
         ),
-        title: Text('Signos Vitales', style: AppTextStyles.ui(size: 15, weight: FontWeight.w700)),
+        title: Text('Signos Vitales',
+            style: AppTextStyles.ui(size: 15, weight: FontWeight.w700).scaledBy(scale)),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(18),
+      body: ResponsiveBody(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const Gap(18),
             // ── Patient chip ───────────────────────────────────────────────
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: EdgeInsets.all(10 * scale),
               decoration: BoxDecoration(
                 color: AppColors.surface2,
                 borderRadius: BorderRadius.circular(10),
@@ -39,25 +42,27 @@ class VitalsCaptureScreen extends ConsumerWidget {
               child: Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 36 * scale,
+                    height: 36 * scale,
                     decoration: const BoxDecoration(
                       color: AppColors.pinkDark,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
                     child: Text(patient.initials,
-                        style: AppTextStyles.mono(size: 12, weight: FontWeight.w700)),
+                        style: AppTextStyles.mono(size: 12, weight: FontWeight.w700)
+                            .scaledBy(scale)),
                   ),
-                  const Gap(10),
+                  Gap(10 * scale),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(patient.name,
-                            style: AppTextStyles.ui(size: 12, weight: FontWeight.w700)),
+                            style: AppTextStyles.ui(size: 12, weight: FontWeight.w700)
+                                .scaledBy(scale)),
                         Text('${patient.roomLabel} · ${patient.age} años',
-                            style: AppTextStyles.uiCaption),
+                            style: AppTextStyles.uiCaption.scaledBy(scale)),
                       ],
                     ),
                   ),
@@ -65,12 +70,12 @@ class VitalsCaptureScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const Gap(14),
+            Gap(14 * scale),
             Text(
               'CAPTURA DE SIGNOS · 09:42',
-              style: AppTextStyles.mono(size: 9, color: AppColors.muted),
+              style: AppTextStyles.mono(size: 9, color: AppColors.muted).scaledBy(scale),
             ),
-            const Gap(10),
+            Gap(10 * scale),
 
             // ── Vital rows ─────────────────────────────────────────────────
             _VitalRow(
@@ -81,7 +86,7 @@ class VitalsCaptureScreen extends ConsumerWidget {
               color: AppColors.pink,
               alert: v.heartRate > 100,
             ),
-            const Gap(6),
+            Gap(6 * scale),
             _VitalRow(
               emoji: '🩺',
               label: 'Tensión Arterial',
@@ -90,7 +95,7 @@ class VitalsCaptureScreen extends ConsumerWidget {
               color: AppColors.yellow,
               alert: v.systolic > 140,
             ),
-            const Gap(6),
+            Gap(6 * scale),
             _VitalRow(
               emoji: '🌡',
               label: 'Temperatura',
@@ -99,7 +104,7 @@ class VitalsCaptureScreen extends ConsumerWidget {
               color: AppColors.yellow,
               alert: v.temperature > 38,
             ),
-            const Gap(6),
+            Gap(6 * scale),
             _VitalRow(
               emoji: '💨',
               label: 'SpO₂',
@@ -108,7 +113,7 @@ class VitalsCaptureScreen extends ConsumerWidget {
               color: v.spo2 < 90 ? AppColors.red : AppColors.blue,
               alert: v.spo2 < 90,
             ),
-            const Gap(6),
+            Gap(6 * scale),
             _VitalRow(
               emoji: '🫁',
               label: 'Frec. Respiratoria',
@@ -117,12 +122,12 @@ class VitalsCaptureScreen extends ConsumerWidget {
               color: AppColors.white,
               alert: false,
             ),
-            const Gap(8),
+            Gap(8 * scale),
 
             // ── Note field (static) ────────────────────────────────────────
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(12 * scale),
               decoration: BoxDecoration(
                 color: AppColors.surface2,
                 borderRadius: BorderRadius.circular(8),
@@ -130,16 +135,16 @@ class VitalsCaptureScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Nota de enfermería', style: AppTextStyles.uiCaption),
-                  const Gap(4),
+                  Text('Nota de enfermería', style: AppTextStyles.uiCaption.scaledBy(scale)),
+                  Gap(4 * scale),
                   Text(
                     'Paciente con dificultad respiratoria, se notifica a médico de guardia...',
-                    style: AppTextStyles.ui(size: 11),
+                    style: AppTextStyles.ui(size: 11).scaledBy(scale),
                   ),
                 ],
               ),
             ),
-            const Gap(10),
+            Gap(10 * scale),
             PrimaryButton(
               label: 'REGISTRAR EN EXPEDIENTE',
               onTap: () {
@@ -148,7 +153,7 @@ class VitalsCaptureScreen extends ConsumerWidget {
                     backgroundColor: AppColors.greenDark,
                     content: Text(
                       'Signos registrados correctamente',
-                      style: AppTextStyles.ui(size: 12, color: Colors.white),
+                      style: AppTextStyles.ui(size: 12, color: Colors.white).scaledBy(scale),
                     ),
                     duration: const Duration(seconds: 2),
                   ),
@@ -156,7 +161,7 @@ class VitalsCaptureScreen extends ConsumerWidget {
                 context.pop();
               },
             ),
-            const Gap(24),
+            Gap(24 * scale),
           ],
         ),
       ),
@@ -184,8 +189,9 @@ class _VitalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = Responsive.scale(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 8 * scale),
       decoration: BoxDecoration(
         color: AppColors.surface2,
         borderRadius: BorderRadius.circular(8),
@@ -193,22 +199,23 @@ class _VitalRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 18)),
-          const Gap(10),
+          Text(emoji, style: TextStyle(fontSize: 18 * scale)),
+          Gap(10 * scale),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: AppTextStyles.uiCaption),
+                Text(label, style: AppTextStyles.uiCaption.scaledBy(scale)),
                 RichText(
                   text: TextSpan(
                     text: value,
-                    style: AppTextStyles.mono(
-                        size: 18, weight: FontWeight.w700, color: color),
+                    style: AppTextStyles.mono(size: 18, weight: FontWeight.w700, color: color)
+                        .scaledBy(scale),
                     children: [
                       TextSpan(
                         text: '  $unit',
-                        style: AppTextStyles.mono(size: 9, color: AppColors.muted),
+                        style: AppTextStyles.mono(size: 9, color: AppColors.muted)
+                            .scaledBy(scale),
                       ),
                     ],
                   ),
@@ -217,7 +224,7 @@ class _VitalRow extends StatelessWidget {
             ),
           ),
           if (alert)
-            Text('↑', style: AppTextStyles.mono(size: 12, color: color)),
+            Text('↑', style: AppTextStyles.mono(size: 12, color: color).scaledBy(scale)),
         ],
       ),
     );

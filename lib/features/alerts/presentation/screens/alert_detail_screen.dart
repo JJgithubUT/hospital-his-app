@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gap/gap.dart';
 import 'package:new_flutter_test/core/theme/app_theme.dart';
 import 'package:new_flutter_test/core/utils/providers.dart';
+import 'package:new_flutter_test/core/utils/responsive.dart';
 import 'package:new_flutter_test/core/utils/widgets.dart';
 
 class AlertDetailScreen extends ConsumerWidget {
@@ -14,6 +15,8 @@ class AlertDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final patient = ref.watch(patientByIdProvider(patientId));
     if (patient == null) return const Scaffold();
+    final scale = Responsive.scale(context);
+    final hPad = Responsive.screenPadding(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F0404),
@@ -22,41 +25,38 @@ class AlertDetailScreen extends ConsumerWidget {
           children: [
             // ── Topbar ─────────────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 12 * scale),
               child: Row(
                 children: [
                   GestureDetector(
                     onTap: () => context.pop(),
-                    child: const Icon(Icons.arrow_back_ios,
-                        size: 18, color: AppColors.red),
+                    child: const Icon(Icons.arrow_back_ios, size: 18, color: AppColors.red),
                   ),
-                  const Gap(8),
+                  Gap(8 * scale),
                   const PulsingDot(color: AppColors.red, size: 10),
-                  const Gap(6),
+                  Gap(6 * scale),
                   Text(
                     'ALERTA CRÍTICA',
-                    style: AppTextStyles.mono(
-                        size: 11,
-                        weight: FontWeight.w700,
-                        color: AppColors.red),
+                    style: AppTextStyles.mono(size: 11, weight: FontWeight.w700, color: AppColors.red)
+                        .scaledBy(scale),
                   ),
                 ],
               ),
             ),
 
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(18),
+              child: ResponsiveBody(
+                padding: EdgeInsets.symmetric(horizontal: hPad),
                 child: Column(
                   children: [
                     // ── Alert icon ──────────────────────────────────────────
-                    const Text('⚠', style: TextStyle(fontSize: 52)),
-                    const Gap(8),
+                    Text('⚠', style: TextStyle(fontSize: 52 * scale)),
+                    Gap(8 * scale),
 
                     // ── Patient card ────────────────────────────────────────
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(14),
+                      padding: EdgeInsets.all(14 * scale),
                       decoration: BoxDecoration(
                         color: const Color(0xFF1A0808),
                         border: Border.all(color: AppColors.red),
@@ -66,28 +66,27 @@ class AlertDetailScreen extends ConsumerWidget {
                         children: [
                           Text(
                             '${patient.roomLabel} — CAMA ${patient.bed}',
-                            style: AppTextStyles.ui(
-                                size: 13, weight: FontWeight.w700),
+                            style: AppTextStyles.ui(size: 13, weight: FontWeight.w700)
+                                .scaledBy(scale),
                           ),
-                          const Gap(2),
-                          Text(patient.name, style: AppTextStyles.uiCaption),
-                          const Gap(10),
+                          Gap(2 * scale),
+                          Text(patient.name, style: AppTextStyles.uiCaption.scaledBy(scale)),
+                          Gap(10 * scale),
                           Text(
                             'SpO₂: ${patient.vitals.spo2}%',
                             style: AppTextStyles.mono(
-                                size: 28,
-                                weight: FontWeight.w700,
-                                color: AppColors.red),
+                                    size: 28, weight: FontWeight.w700, color: AppColors.red)
+                                .scaledBy(scale),
                           ),
                           Text(
                             'Por debajo del umbral',
-                            style: AppTextStyles.ui(
-                                size: 11, color: AppColors.red),
+                            style: AppTextStyles.ui(size: 11, color: AppColors.red)
+                                .scaledBy(scale),
                           ),
                         ],
                       ),
                     ),
-                    const Gap(16),
+                    Gap(16 * scale),
 
                     // ── All vitals ──────────────────────────────────────────
                     VitalTile(
@@ -98,7 +97,7 @@ class AlertDetailScreen extends ConsumerWidget {
                       accent: AppColors.pink,
                       alert: true,
                     ),
-                    const Gap(6),
+                    Gap(6 * scale),
                     VitalTile(
                       label: 'Tensión Arterial',
                       value: '${patient.vitals.systolic}/${patient.vitals.diastolic}',
@@ -107,7 +106,7 @@ class AlertDetailScreen extends ConsumerWidget {
                       accent: AppColors.yellow,
                       alert: true,
                     ),
-                    const Gap(6),
+                    Gap(6 * scale),
                     VitalTile(
                       label: 'Temperatura',
                       value: '${patient.vitals.temperature}',
@@ -116,16 +115,18 @@ class AlertDetailScreen extends ConsumerWidget {
                       accent: AppColors.yellow,
                       alert: true,
                     ),
-                    const Gap(16),
+                    Gap(16 * scale),
 
                     // ── Action buttons ──────────────────────────────────────
                     Row(
                       children: [
                         Expanded(
-                          child: GestureDetector(
+                          child: FocusableTap(
                             onTap: () => context.go('/vitals/${patient.id}'),
+                            borderRadius: 8,
+                            autofocus: true,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: EdgeInsets.symmetric(vertical: 12 * scale),
                               decoration: BoxDecoration(
                                 color: AppColors.red,
                                 borderRadius: BorderRadius.circular(8),
@@ -134,19 +135,19 @@ class AlertDetailScreen extends ConsumerWidget {
                                 'ATENDER',
                                 textAlign: TextAlign.center,
                                 style: AppTextStyles.ui(
-                                    size: 11,
-                                    weight: FontWeight.w700,
-                                    color: Colors.white),
+                                        size: 11, weight: FontWeight.w700, color: Colors.white)
+                                    .scaledBy(scale),
                               ),
                             ),
                           ),
                         ),
-                        const Gap(8),
+                        Gap(8 * scale),
                         Expanded(
-                          child: GestureDetector(
+                          child: FocusableTap(
                             onTap: () => context.pop(),
+                            borderRadius: 8,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: EdgeInsets.symmetric(vertical: 12 * scale),
                               decoration: BoxDecoration(
                                 color: AppColors.surface3,
                                 borderRadius: BorderRadius.circular(8),
@@ -154,8 +155,8 @@ class AlertDetailScreen extends ConsumerWidget {
                               child: Text(
                                 'DIFERIR',
                                 textAlign: TextAlign.center,
-                                style: AppTextStyles.ui(
-                                    size: 11, color: AppColors.muted),
+                                style: AppTextStyles.ui(size: 11, color: AppColors.muted)
+                                    .scaledBy(scale),
                               ),
                             ),
                           ),

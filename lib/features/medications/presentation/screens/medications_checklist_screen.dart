@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:new_flutter_test/core/theme/app_theme.dart';
 import 'package:new_flutter_test/core/utils/models.dart';
 import 'package:new_flutter_test/core/utils/providers.dart';
+import 'package:new_flutter_test/core/utils/responsive.dart';
 import 'package:new_flutter_test/core/utils/widgets.dart';
 
 class MedicationsChecklistScreen extends ConsumerWidget {
@@ -16,112 +17,139 @@ class MedicationsChecklistScreen extends ConsumerWidget {
     final administered = notifier.administeredCount;
     final total = meds.length;
     final progress = administered / total;
+    final scale = Responsive.scale(context);
+    final hPad = Responsive.screenPadding(context);
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+              padding: EdgeInsets.fromLTRB(hPad, 16 * scale, hPad, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Medicamentos',
-                      style: AppTextStyles.ui(size: 16, weight: FontWeight.w700)),
+                      style: AppTextStyles.ui(size: 16, weight: FontWeight.w700)
+                          .scaledBy(scale)),
                   Text(
                     'Turno 08–16h',
-                    style: AppTextStyles.mono(size: 11, color: AppColors.yellow),
+                    style: AppTextStyles.mono(size: 11, color: AppColors.yellow)
+                        .scaledBy(scale),
                   ),
                 ],
               ),
             ),
-            const Gap(12),
+            Gap(12 * scale),
 
             // ── Progress ─────────────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.surface2,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: EdgeInsets.symmetric(horizontal: hPad),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
+                  child: Container(
+                    padding: EdgeInsets.all(12 * scale),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface2,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
                       children: [
-                        Text('Progreso del turno',
-                            style: AppTextStyles.uiCaption),
-                        Text(
-                          '$administered / $total',
-                          style: AppTextStyles.mono(
-                              size: 11, color: AppColors.green),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Progreso del turno',
+                                style: AppTextStyles.uiCaption.scaledBy(scale)),
+                            Text(
+                              '$administered / $total',
+                              style: AppTextStyles.mono(size: 11, color: AppColors.green)
+                                  .scaledBy(scale),
+                            ),
+                          ],
+                        ),
+                        Gap(6 * scale),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(3),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            backgroundColor: AppColors.surface3,
+                            color: AppColors.green,
+                            minHeight: 5,
+                          ),
                         ),
                       ],
                     ),
-                    const Gap(6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        backgroundColor: AppColors.surface3,
-                        color: AppColors.green,
-                        minHeight: 5,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-            const Gap(14),
+            Gap(14 * scale),
 
             // ── List ─────────────────────────────────────────────────────────
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                itemCount: meds.length,
-                itemBuilder: (_, i) {
-                  final med = meds[i];
-                  final done = med.status == MedStatus.administered;
-                  return Opacity(
-                    opacity: done ? 0.5 : 1.0,
-                    child: _MedRow(
-                      med: med,
-                      done: done,
-                      onCheck: done ? null : () => notifier.administer(med.id),
-                    ),
-                  );
-                },
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
+                  child: ListView.builder(
+                    padding: EdgeInsets.symmetric(horizontal: hPad),
+                    itemCount: meds.length,
+                    itemBuilder: (_, i) {
+                      final med = meds[i];
+                      final done = med.status == MedStatus.administered;
+                      return Opacity(
+                        opacity: done ? 0.5 : 1.0,
+                        child: _MedRow(
+                          med: med,
+                          done: done,
+                          onCheck: done ? null : () => notifier.administer(med.id),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
 
             // ── Actions ─────────────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-              child: Column(
-                children: [
-                  PrimaryButton(
-                    label: '✓ CONFIRMAR ADMINISTRACIÓN',
-                    onTap: () {},
-                    color: AppColors.greenDark,
+              padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 16 * scale),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
+                  child: Column(
+                    children: [
+                      PrimaryButton(
+                        label: '✓ CONFIRMAR ADMINISTRACIÓN',
+                        onTap: () {},
+                        color: AppColors.greenDark,
+                      ),
+                      Gap(6 * scale),
+                      FocusableTap(
+                        onTap: () {},
+                        borderRadius: 10,
+                        child: Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(vertical: 12 * scale),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface2,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Text(
+                            'Escanear pulsera QR',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.ui(size: 11, color: AppColors.muted)
+                                .scaledBy(scale),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const Gap(6),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface2,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Text(
-                      'Escanear pulsera QR',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.ui(size: 11, color: AppColors.muted),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ],
@@ -151,74 +179,74 @@ class _MedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onCheck,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: const BorderSide(color: AppColors.border),
-            left: done
-                ? BorderSide.none
-                : const BorderSide(color: AppColors.pink, width: 3),
-          ),
+    final scale = Responsive.scale(context);
+    final row = Container(
+      padding: EdgeInsets.symmetric(vertical: 10 * scale),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: const BorderSide(color: AppColors.border),
+          left: done
+              ? BorderSide.none
+              : const BorderSide(color: AppColors.pink, width: 3),
         ),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 10),
-          child: Row(
-            children: [
-              // Check circle
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: done ? AppColors.green : Colors.transparent,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: done ? AppColors.green : AppColors.muted,
-                    width: 2,
-                  ),
-                ),
-                child: done
-                    ? const Icon(Icons.check, size: 10, color: Color(0xFF141414))
-                    : null,
-              ),
-              const Gap(8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${med.name} ${med.dose}',
-                      style: AppTextStyles.ui(
-                          size: 11, weight: FontWeight.w700),
-                    ),
-                    Text(
-                      '${med.patientName} · ${med.room}',
-                      style: AppTextStyles.uiCaption,
-                    ),
-                  ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(left: 10 * scale),
+        child: Row(
+          children: [
+            // Check circle
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 18 * scale,
+              height: 18 * scale,
+              decoration: BoxDecoration(
+                color: done ? AppColors.green : Colors.transparent,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: done ? AppColors.green : AppColors.muted,
+                  width: 2,
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              child: done
+                  ? Icon(Icons.check, size: 10 * scale, color: const Color(0xFF141414))
+                  : null,
+            ),
+            Gap(8 * scale),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  MutedTag(_routeLabel),
-                  const Gap(2),
                   Text(
-                    '${med.scheduledTime.hour.toString().padLeft(2, '0')}:${med.scheduledTime.minute.toString().padLeft(2, '0')}',
-                    style: AppTextStyles.mono(
-                      size: 10,
-                      color: done ? AppColors.muted : AppColors.yellow,
-                    ),
+                    '${med.name} ${med.dose}',
+                    style: AppTextStyles.ui(size: 11, weight: FontWeight.w700).scaledBy(scale),
+                  ),
+                  Text(
+                    '${med.patientName} · ${med.room}',
+                    style: AppTextStyles.uiCaption.scaledBy(scale),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                MutedTag(_routeLabel),
+                Gap(2 * scale),
+                Text(
+                  '${med.scheduledTime.hour.toString().padLeft(2, '0')}:${med.scheduledTime.minute.toString().padLeft(2, '0')}',
+                  style: AppTextStyles.mono(
+                    size: 10,
+                    color: done ? AppColors.muted : AppColors.yellow,
+                  ).scaledBy(scale),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
+
+    if (onCheck == null) return row;
+    return FocusableTap(onTap: onCheck!, borderRadius: 0, child: row);
   }
 }
