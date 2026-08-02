@@ -7,22 +7,45 @@ import 'package:new_flutter_test/core/utils/providers.dart';
 import 'package:new_flutter_test/core/utils/responsive.dart';
 import 'package:new_flutter_test/core/utils/widgets.dart';
 
-class LoginScreen extends ConsumerWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _userCodeController = TextEditingController();
+
+  @override
+  void dispose() {
+    _userCodeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final notifier = ref.read(authProvider.notifier);
+    final success = await notifier.submit();
+    if (success && mounted) context.go('/dashboard');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final notifier = ref.read(authProvider.notifier);
     final scale = Responsive.scale(context);
     final isWatch = Responsive.isWatch(context);
+    final isSubmitting = auth.status == AuthStatus.submitting;
+    final isLocked = auth.status == AuthStatus.locked;
 
     return Scaffold(
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: Responsive.isLarge(context) ? 420 : double.infinity),
+            constraints: BoxConstraints(
+              maxWidth: Responsive.isLarge(context) ? 420 : double.infinity,
+            ),
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: Responsive.screenPadding(context)),
               child: Column(
@@ -35,14 +58,18 @@ class LoginScreen extends ConsumerWidget {
                       text: TextSpan(
                         text: 'Hospit',
                         style: AppTextStyles.mono(
-                                size: 28, weight: FontWeight.w700, color: AppColors.white)
-                            .scaledBy(scale),
+                          size: 28,
+                          weight: FontWeight.w700,
+                          color: AppColors.white,
+                        ).scaledBy(scale),
                         children: [
                           TextSpan(
                             text: 'OS',
                             style: AppTextStyles.mono(
-                                    size: 28, weight: FontWeight.w700, color: AppColors.pink)
-                                .scaledBy(scale),
+                              size: 28,
+                              weight: FontWeight.w700,
+                              color: AppColors.pink,
+                            ).scaledBy(scale),
                           ),
                         ],
                       ),
@@ -59,56 +86,54 @@ class LoginScreen extends ConsumerWidget {
                     ),
                   ],
                   Gap(isWatch ? 12 : 36 * scale),
-                  // ── Role selector ─────────────────────────────────────────────
+                  // ── User code field ───────────────────────────────────────────
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'ACCEDER COMO',
-                      style: AppTextStyles.mono(size: 11, color: AppColors.muted).scaledBy(scale),
+                      'Código de Usuario',
+                      style: AppTextStyles.uiCaption.scaledBy(scale),
                     ),
                   ),
-                  Gap(8 * scale),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _RoleCard(
-                          emoji: '🩺',
-                          label: 'Médico',
-                          selected: auth.role == UserRole.doctor,
-                          onTap: () => notifier.selectRole(UserRole.doctor),
-                        ),
+                  Gap(6 * scale),
+                  TextField(
+                    controller: _userCodeController,
+                    enabled: !isSubmitting,
+                    textCapitalization: TextCapitalization.characters,
+                    textInputAction: TextInputAction.done,
+                    style: AppTextStyles.mono(
+                      size: 14,
+                      weight: FontWeight.w700,
+                      color: AppColors.white,
+                    ).scaledBy(scale),
+                    onChanged: notifier.setUserCode,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: 'EJ. MED-1027',
+                      hintStyle: AppTextStyles.mono(
+                        size: 13,
+                        color: AppColors.muted,
+                      ).scaledBy(scale),
+                      filled: true,
+                      fillColor: AppColors.surface2,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 12 * scale,
+                        vertical: 14 * scale,
                       ),
-                      Gap(8 * scale),
-                      Expanded(
-                        child: _RoleCard(
-                          emoji: '💉',
-                          label: 'Enfermería',
-                          selected: auth.role == UserRole.nurse,
-                          onTap: () => notifier.selectRole(UserRole.nurse),
-                        ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AppColors.border),
                       ),
-                    ],
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AppColors.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AppColors.pink),
+                      ),
+                    ),
                   ),
                   Gap(20 * scale),
-                  // ── Employee number (static display) ──────────────────────────
-                  if (!isWatch) ...[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('Número de empleado', style: AppTextStyles.uiCaption.scaledBy(scale)),
-                    ),
-                    Gap(6 * scale),
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(12 * scale),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface2,
-                        border: Border.all(color: AppColors.border),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text('EMP-00482', style: AppTextStyles.mono(size: 13).scaledBy(scale)),
-                    ),
-                    Gap(12 * scale),
-                  ],
                   // ── PIN display ───────────────────────────────────────────────
                   Align(
                     alignment: Alignment.centerLeft,
@@ -120,7 +145,11 @@ class LoginScreen extends ConsumerWidget {
                     padding: EdgeInsets.symmetric(vertical: 14 * scale),
                     decoration: BoxDecoration(
                       color: AppColors.surface2,
-                      border: Border.all(color: AppColors.pink),
+                      border: Border.all(
+                        color: auth.status == AuthStatus.error || isLocked
+                            ? AppColors.red
+                            : AppColors.pink,
+                      ),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
@@ -139,25 +168,69 @@ class LoginScreen extends ConsumerWidget {
                       }),
                     ),
                   ),
+                  if (auth.errorMessage != null) ...[
+                    Gap(8 * scale),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        auth.errorMessage!,
+                        style: AppTextStyles.uiCaption
+                            .copyWith(color: AppColors.red)
+                            .scaledBy(scale),
+                      ),
+                    ),
+                  ],
                   Gap(16 * scale),
                   // ── Numeric keypad ────────────────────────────────────────────
-                  GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 6,
-                    crossAxisSpacing: 6,
-                    childAspectRatio: 2.2,
-                    children: [
-                      ...['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0']
-                          .map((d) => _KeypadButton(label: d, onTap: () => notifier.appendDigit(d))),
-                      _KeypadButton(label: '⌫', color: AppColors.pink, onTap: notifier.backspace),
-                    ],
+                  Opacity(
+                    opacity: isSubmitting || isLocked ? 0.4 : 1,
+                    child: IgnorePointer(
+                      ignoring: isSubmitting || isLocked,
+                      child: GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 6,
+                        crossAxisSpacing: 6,
+                        childAspectRatio: 2.2,
+                        children: [
+                          ...['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0'].map(
+                            (d) => _KeypadButton(label: d, onTap: () => notifier.appendDigit(d)),
+                          ),
+                          _KeypadButton(
+                            label: '⌫',
+                            color: AppColors.pink,
+                            onTap: notifier.backspace,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   Gap(14 * scale),
                   PrimaryButton(
-                    label: 'INGRESAR AL SISTEMA',
-                    onTap: () => context.go('/dashboard'),
+                    label: isSubmitting ? 'VALIDANDO…' : 'INGRESAR AL SISTEMA',
+                    onTap: notifier.canSubmit ? _submit : () {},
+                  ),
+                  Gap(10 * scale),
+                  // US 3.1: acceso sin autenticación para usar el dispositivo
+                  // como monitor de un paciente.
+                  FocusableTap(
+                    onTap: () => context.go('/simulator'),
+                    borderRadius: 10,
+                    child: Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(vertical: 12 * scale),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface2,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Text(
+                        'MODO SIMULADOR',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.ui(size: 11, color: AppColors.blue).scaledBy(scale),
+                      ),
+                    ),
                   ),
                   Gap(16 * scale),
                 ],
@@ -170,60 +243,9 @@ class LoginScreen extends ConsumerWidget {
   }
 }
 
-// ── Role card ─────────────────────────────────────────────────────────────────
-class _RoleCard extends StatelessWidget {
-  const _RoleCard({
-    required this.emoji,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String emoji;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = Responsive.scale(context);
-    return FocusableTap(
-      onTap: onTap,
-      borderRadius: 8,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: EdgeInsets.symmetric(vertical: 12 * scale),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.pink : AppColors.surface2,
-          borderRadius: BorderRadius.circular(8),
-          border: selected ? null : Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          children: [
-            Text(emoji, style: TextStyle(fontSize: 20 * scale)),
-            Gap(4 * scale),
-            Text(
-              label,
-              style: AppTextStyles.ui(
-                size: 11,
-                weight: FontWeight.w700,
-                color: selected ? const Color(0xFF141414) : AppColors.muted,
-              ).scaledBy(scale),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // ── Keypad button ─────────────────────────────────────────────────────────────
 class _KeypadButton extends StatelessWidget {
-  const _KeypadButton({
-    required this.label,
-    required this.onTap,
-    this.color = AppColors.white,
-  });
+  const _KeypadButton({required this.label, required this.onTap, this.color = AppColors.white});
 
   final String label;
   final VoidCallback onTap;
@@ -244,8 +266,11 @@ class _KeypadButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: AppTextStyles.mono(size: 16, weight: FontWeight.w700, color: color)
-              .scaledBy(scale),
+          style: AppTextStyles.mono(
+            size: 16,
+            weight: FontWeight.w700,
+            color: color,
+          ).scaledBy(scale),
         ),
       ),
     );

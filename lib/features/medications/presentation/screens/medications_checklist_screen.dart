@@ -13,10 +13,11 @@ class MedicationsChecklistScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final meds = ref.watch(medicationsProvider);
-    final notifier = ref.read(medicationsProvider.notifier);
-    final administered = notifier.administeredCount;
+    final controller = ref.read(medicationsControllerProvider);
+    final administered =
+        meds.where((m) => m.status == MedStatus.administered).length;
     final total = meds.length;
-    final progress = administered / total;
+    final progress = total == 0 ? 0.0 : administered / total;
     final scale = Responsive.scale(context);
     final hPad = Responsive.screenPadding(context);
 
@@ -104,7 +105,7 @@ class MedicationsChecklistScreen extends ConsumerWidget {
                         child: _MedRow(
                           med: med,
                           done: done,
-                          onCheck: done ? null : () => notifier.administer(med.id),
+                          onCheck: done ? null : () => controller.administer(med.id),
                         ),
                       );
                     },

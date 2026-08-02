@@ -4,12 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:new_flutter_test/core/theme/app_theme.dart';
 import 'package:new_flutter_test/core/utils/responsive.dart';
 
-typedef _Tab = ({
-  IconData icon,
-  IconData activeIcon,
-  String label,
-  String path,
-});
+typedef _Tab = ({IconData icon, IconData activeIcon, String label, String path});
 
 class MainShell extends ConsumerWidget {
   const MainShell({super.key, required this.child});
@@ -19,14 +14,25 @@ class MainShell extends ConsumerWidget {
   static const List<_Tab> _tabs = [
     (icon: Icons.home_outlined, activeIcon: Icons.home, label: 'Inicio', path: '/dashboard'),
     (icon: Icons.person_outline, activeIcon: Icons.person, label: 'Pacientes', path: '/patients'),
-    (icon: Icons.notifications_outlined, activeIcon: Icons.notifications, label: 'Alertas', path: '/alert/000-2204-B'),
-    (icon: Icons.settings_outlined, activeIcon: Icons.settings, label: 'Config.', path: '/dashboard'),
+    (
+      icon: Icons.notifications_outlined,
+      activeIcon: Icons.notifications,
+      label: 'Alertas',
+      path: '/alert/000-2204-B',
+    ),
+    (
+      icon: Icons.qr_code_scanner_outlined,
+      activeIcon: Icons.qr_code_scanner,
+      label: 'Escanear',
+      path: '/scan',
+    ),
   ];
 
   static int _currentIndex(String location) {
     if (location.startsWith('/patients')) return 1;
     if (location.startsWith('/alert')) return 2;
     if (location.startsWith('/medications')) return 2;
+    if (location.startsWith('/scan')) return 3;
     return 0;
   }
 
@@ -171,8 +177,11 @@ class _RailShell extends StatelessWidget {
             indicatorColor: AppColors.pink.withOpacity(0.22),
             selectedIconTheme: const IconThemeData(color: AppColors.pink, size: 26),
             unselectedIconTheme: const IconThemeData(color: AppColors.muted, size: 22),
-            selectedLabelTextStyle:
-                AppTextStyles.ui(size: 13, weight: FontWeight.w700, color: AppColors.pink),
+            selectedLabelTextStyle: AppTextStyles.ui(
+              size: 13,
+              weight: FontWeight.w700,
+              color: AppColors.pink,
+            ),
             unselectedLabelTextStyle: AppTextStyles.ui(size: 13, color: AppColors.muted),
             onDestinationSelected: (i) => context.go(tabs[i].path),
             labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,

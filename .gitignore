@@ -45,3 +45,8 @@ app.*.map.json
 /android/app/release
 
 repomix-output.xml
+
+# Firebase Admin credentials / seed scripts config — nunca deben subirse al repo
+functions/serviceAccountKey.json
+functions/realDb.json
+**/serviceAccountKey.json

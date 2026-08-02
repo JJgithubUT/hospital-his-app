@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gap/gap.dart';
 import 'package:new_flutter_test/core/theme/app_theme.dart';
+import 'package:new_flutter_test/core/utils/models.dart';
 import 'package:new_flutter_test/core/utils/providers.dart';
 import 'package:new_flutter_test/core/utils/responsive.dart';
 import 'package:new_flutter_test/core/utils/widgets.dart';
@@ -14,13 +15,12 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final patients = ref.watch(patientsProvider);
     final critical = ref.watch(criticalPatientsProvider);
-    final meds = ref.watch(medicationsProvider);
+    final pending = ref.watch(pendingMedicationsProvider);
+    final user = ref.watch(currentUserProvider);
 
-    final stableCount = patients.where((p) => p.status.name == 'stable').length;
-    final pendingMed = meds.firstWhere(
-      (m) => m.status.name == 'pending',
-      orElse: () => meds.first,
-    );
+    final stableCount = patients.where((p) => p.status == PatientStatus.stable).length;
+    // Puede no haber datos aún (primer frame antes de que responda RTDB).
+    final pendingMed = pending.isEmpty ? null : pending.first;
 
     final isWatch = Responsive.isWatch(context);
     final scale = Responsive.scale(context);
@@ -28,11 +28,7 @@ class DashboardScreen extends ConsumerWidget {
 
     final statCards = [
       StatCard(value: '${patients.length}', label: 'Pacientes', color: AppColors.white),
-      StatCard(
-        value: '${meds.where((m) => m.status.name == 'pending').length}',
-        label: 'Pendientes',
-        color: AppColors.yellow,
-      ),
+      StatCard(value: '${pending.length}', label: 'Pendientes', color: AppColors.yellow),
       StatCard(value: '$stableCount', label: 'Estables', color: AppColors.green),
     ];
 
@@ -52,9 +48,11 @@ class DashboardScreen extends ConsumerWidget {
                       children: [
                         Text('Buenos días,', style: AppTextStyles.uiCaption.scaledBy(scale)),
                         Text(
-                          'Enf. Ramírez',
-                          style: AppTextStyles.ui(size: 16, weight: FontWeight.w700)
-                              .scaledBy(scale),
+                          user?.name ?? '—',
+                          style: AppTextStyles.ui(
+                            size: 16,
+                            weight: FontWeight.w700,
+                          ).scaledBy(scale),
                         ),
                       ],
                     ),
@@ -62,16 +60,15 @@ class DashboardScreen extends ConsumerWidget {
                   Container(
                     width: 36 * scale,
                     height: 36 * scale,
-                    decoration: const BoxDecoration(
-                      color: AppColors.pink,
-                      shape: BoxShape.circle,
-                    ),
+                    decoration: const BoxDecoration(color: AppColors.pink, shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: Text(
-                      'LR',
+                      user?.initials ?? '··',
                       style: AppTextStyles.ui(
-                              size: 13, weight: FontWeight.w700, color: const Color(0xFF141414))
-                          .scaledBy(scale),
+                        size: 13,
+                        weight: FontWeight.w700,
+                        color: const Color(0xFF141414),
+                      ).scaledBy(scale),
                     ),
                   ),
                 ],
@@ -118,7 +115,7 @@ class DashboardScreen extends ConsumerWidget {
                   _ActionCard(
                     title: 'Escanear QR',
                     sub: 'Verificar paciente',
-                    onTap: () {},
+                    onTap: () => context.go('/scan'),
                   ),
                   _ActionCard(
                     title: 'Signos Vitales',
@@ -140,49 +137,53 @@ class DashboardScreen extends ConsumerWidget {
               Gap(14 * scale),
 
               // ── Next task ─────────────────────────────────────────────────
-              const SectionHeader('Próxima tarea'),
-              FocusableTap(
-                onTap: () => context.go('/medications'),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface2,
-                    border: const Border(
-                      left: BorderSide(color: AppColors.pink, width: 3),
+              if (pendingMed != null) ...[
+                const SectionHeader('Próxima tarea'),
+                FocusableTap(
+                  onTap: () => context.go('/medications'),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface2,
+                      border: const Border(left: BorderSide(color: AppColors.pink, width: 3)),
+                      borderRadius: const BorderRadius.only(
+                        topRight: Radius.circular(8),
+                        bottomRight: Radius.circular(8),
+                      ),
                     ),
-                    borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(8),
-                      bottomRight: Radius.circular(8),
-                    ),
-                  ),
-                  padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 10 * scale),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${pendingMed.name} ${pendingMed.dose} · ${pendingMed.route.name.toUpperCase()}',
-                              style: AppTextStyles.ui(size: 11, weight: FontWeight.w700)
-                                  .scaledBy(scale),
-                            ),
-                            Text(
-                              '${pendingMed.patientName} — Hab. ${pendingMed.room}',
-                              style: AppTextStyles.uiCaption.scaledBy(scale),
-                            ),
-                          ],
+                    padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 10 * scale),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${pendingMed.name} ${pendingMed.dose} · ${pendingMed.route.name.toUpperCase()}',
+                                style: AppTextStyles.ui(
+                                  size: 11,
+                                  weight: FontWeight.w700,
+                                ).scaledBy(scale),
+                              ),
+                              Text(
+                                '${pendingMed.patientName} — Hab. ${pendingMed.room}',
+                                style: AppTextStyles.uiCaption.scaledBy(scale),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${pendingMed.scheduledTime.hour.toString().padLeft(2, '0')}:${pendingMed.scheduledTime.minute.toString().padLeft(2, '0')}',
-                        style: AppTextStyles.mono(size: 12, color: AppColors.yellow)
-                            .scaledBy(scale),
-                      ),
-                    ],
+                        Text(
+                          '${pendingMed.scheduledTime.hour.toString().padLeft(2, '0')}:${pendingMed.scheduledTime.minute.toString().padLeft(2, '0')}',
+                          style: AppTextStyles.mono(
+                            size: 12,
+                            color: AppColors.yellow,
+                          ).scaledBy(scale),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
               Gap(24 * scale),
             ],
           ),
@@ -194,11 +195,7 @@ class DashboardScreen extends ConsumerWidget {
 
 // ── Quick action card ─────────────────────────────────────────────────────────
 class _ActionCard extends StatelessWidget {
-  const _ActionCard({
-    required this.title,
-    required this.sub,
-    required this.onTap,
-  });
+  const _ActionCard({required this.title, required this.sub, required this.onTap});
 
   final String title;
   final String sub;
@@ -223,9 +220,7 @@ class _ActionCard extends StatelessWidget {
           children: [
             //Text(emoji, style: TextStyle(fontSize: 20 * scale)),
             Gap(4 * scale),
-            Text(title,
-                style:
-                    AppTextStyles.ui(size: 11, weight: FontWeight.w700).scaledBy(scale)),
+            Text(title, style: AppTextStyles.ui(size: 11, weight: FontWeight.w700).scaledBy(scale)),
             Text(sub, style: AppTextStyles.uiCaption.scaledBy(scale)),
           ],
         ),
