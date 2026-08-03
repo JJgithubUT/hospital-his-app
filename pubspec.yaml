@@ -45,6 +45,7 @@ dependencies:
   firebase_database: ^12.4.6
   mobile_scanner: ^7.4.0
   qr_flutter: ^4.1.0
+  flutter_launcher_icons: ^0.14.4
 
 dev_dependencies:
   flutter_test:
@@ -56,3 +57,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+flutter_launcher_icons:
+  image_path: "assets/icon/main_logo_v1.png"
+  android: true
+  ios: false
