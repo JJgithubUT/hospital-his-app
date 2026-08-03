@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:new_flutter_test/core/theme/app_theme.dart';
+import 'package:new_flutter_test/core/utils/models.dart';
+import 'package:new_flutter_test/core/utils/providers.dart';
 import 'package:new_flutter_test/core/utils/responsive.dart';
+import 'package:new_flutter_test/features/alerts/presentation/widgets/alert_watcher.dart';
 
 typedef _Tab = ({IconData icon, IconData activeIcon, String label, String path});
 
@@ -11,51 +14,85 @@ class MainShell extends ConsumerWidget {
 
   final Widget child;
 
-  static const List<_Tab> _tabs = [
-    (icon: Icons.home_outlined, activeIcon: Icons.home, label: 'Inicio', path: '/dashboard'),
-    (icon: Icons.person_outline, activeIcon: Icons.person, label: 'Pacientes', path: '/patients'),
-    (
-      icon: Icons.notifications_outlined,
-      activeIcon: Icons.notifications,
-      label: 'Alertas',
-      path: '/alert/000-2204-B',
-    ),
-    (
-      icon: Icons.qr_code_scanner_outlined,
-      activeIcon: Icons.qr_code_scanner,
-      label: 'Escanear',
-      path: '/scan',
-    ),
-  ];
+  static const _home = (
+    icon: Icons.home_outlined,
+    activeIcon: Icons.home,
+    label: 'Inicio',
+    path: '/dashboard',
+  );
+  static const _patients = (
+    icon: Icons.person_outline,
+    activeIcon: Icons.person,
+    label: 'Pacientes',
+    path: '/patients',
+  );
+  static const _alerts = (
+    icon: Icons.notifications_outlined,
+    activeIcon: Icons.notifications,
+    label: 'Alertas',
+    path: '/alerts',
+  );
+  static const _scan = (
+    icon: Icons.qr_code_scanner_outlined,
+    activeIcon: Icons.qr_code_scanner,
+    label: 'Escanear',
+    path: '/scan',
+  );
+  static const _inventory = (
+    icon: Icons.inventory_2_outlined,
+    activeIcon: Icons.inventory_2,
+    label: 'Farmacia',
+    path: '/inventory',
+  );
+  static const _users = (
+    icon: Icons.group_outlined,
+    activeIcon: Icons.group,
+    label: 'Usuarios',
+    path: '/users',
+  );
 
-  static int _currentIndex(String location) {
-    if (location.startsWith('/patients')) return 1;
-    if (location.startsWith('/alert')) return 2;
-    if (location.startsWith('/medications')) return 2;
-    if (location.startsWith('/scan')) return 3;
-    return 0;
+  /// US 1.1: la barra inferior se adapta al rol.
+  static List<_Tab> tabsFor(UserRole? role) => switch (role) {
+    UserRole.farmaceutico => const [_home, _inventory],
+    UserRole.administrador => const [_home, _users, _patients, _alerts],
+    _ => const [_home, _patients, _alerts, _scan],
+  };
+
+  /// La ruta activa puede no ser la de ninguna pestaña (p. ej. `/medications`);
+  /// se resuelve al prefijo más largo que coincida.
+  static int _currentIndex(String location, List<_Tab> tabs) {
+    if (location.startsWith('/medications') || location.startsWith('/admission')) {
+      final i = tabs.indexWhere((t) => t.path == '/patients');
+      return i == -1 ? 0 : i;
+    }
+    if (location.startsWith('/alert')) {
+      final i = tabs.indexWhere((t) => t.path == '/alerts');
+      return i == -1 ? 0 : i;
+    }
+    final i = tabs.indexWhere((t) => t.path != '/dashboard' && location.startsWith(t.path));
+    return i == -1 ? 0 : i;
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).uri.toString();
-    final currentIndex = _currentIndex(location);
+    final tabs = tabsFor(ref.watch(currentUserProvider)?.role);
+    final currentIndex = _currentIndex(location, tabs);
     final deviceType = Responsive.deviceTypeOf(context);
 
-    switch (deviceType) {
-      case DeviceType.watch:
-        return _WatchShell(currentIndex: currentIndex, tabs: _tabs, child: child);
-      case DeviceType.mobile:
-        return _MobileShell(currentIndex: currentIndex, tabs: _tabs, child: child);
-      case DeviceType.tablet:
-      case DeviceType.tv:
-        return _RailShell(
+    // US 5.1: el aviso de alerta crítica debe interrumpir esté donde esté.
+    return AlertWatcher(
+      child: switch (deviceType) {
+        DeviceType.watch => _WatchShell(currentIndex: currentIndex, tabs: tabs, child: child),
+        DeviceType.mobile => _MobileShell(currentIndex: currentIndex, tabs: tabs, child: child),
+        DeviceType.tablet || DeviceType.tv => _RailShell(
           currentIndex: currentIndex,
-          tabs: _tabs,
+          tabs: tabs,
           extended: deviceType == DeviceType.tv,
           child: child,
-        );
-    }
+        ),
+      },
+    );
   }
 }
 

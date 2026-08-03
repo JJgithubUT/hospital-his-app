@@ -17,9 +17,7 @@ void main() async {
     ),
   );
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   print('🔥 ¡Firebase se inicializó correctamente en HospitOS!');
 

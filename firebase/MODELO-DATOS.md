@@ -121,18 +121,34 @@ Reglas: `firebase/database.rules.json` — abiertas (`.read`/`.write: true`) má
 | `lib/core/utils/providers.dart` | `StreamProvider` por nodo + vistas síncronas + escrituras |
 | `lib/features/simulator/` | Modo Simulador: panel de signos + QR del paciente (US 3.1) |
 | `lib/features/scanner/` | escáner de QR → expediente (US 3.2) |
-
-**Antes de correr la app hay que verificar `kDatabaseUrl`.** `firebase_options.dart`
-se generó sin `databaseURL` porque la BD aún no existía; el valor por defecto asume
-región US (`https://hospitalapp-59746-default-rtdb.firebaseio.com`). Si la consola
-muestra otra URL, se cambia solo esa constante.
+| `lib/features/admin/` | alta y baja de usuarios (US 1.2) |
+| `lib/features/pharmacy/` | inventario y ajuste de stock (US 4.1) |
+| `lib/features/alerts/` | historial de alertas + `AlertWatcher` global (US 5.1) |
 
 Cada nodo expone dos providers: el `StreamProvider` (`patientsStreamProvider`) para
 quien necesite estados de carga/error, y un `Provider` síncrono
 (`patientsProvider`) que devuelve lista vacía mientras carga, para que las pantallas
 no tengan que manejar `AsyncValue`.
 
-## 7. Credenciales de la demo
+Las escrituras van en controladores dentro de `providers.dart`:
+`PatientsController.admit`, `UsersController.create/setActive/unblock`,
+`InventoryController.adjustStock`, `MedicationsController.prescribe/administer`,
+`AlertsController.acknowledge` y `SimulatorController.emit`.
+
+## 7. Navegación por rol
+
+La barra inferior se arma en `MainShell.tabsFor(role)`:
+
+| Rol | Pestañas |
+|---|---|
+| médico / enfermero | Inicio · Pacientes · Alertas · Escanear |
+| administrador | Inicio · Usuarios · Pacientes · Alertas |
+| farmacéutico | Inicio · Farmacia |
+
+`AlertWatcher` envuelve el shell completo, así que el aviso rojo de alerta nueva
+interrumpe en cualquier pantalla.
+
+## 8. Credenciales de la demo
 
 | Rol | Acceso |
 |---|---|
@@ -141,3 +157,19 @@ no tengan que manejar `AsyncValue`.
 | Médico | `MED-001` / PIN `123456` |
 | Enfermero | `ENF-001` / PIN `654321` |
 | Simulador | patientId `000-2204-B` |
+
+## 9. Recorrido sugerido de la demo
+
+1. **Simulador** (dispositivo A, sin login) con `000-2204-B`.
+2. **Médico** `MED-001` / `123456` (dispositivo B) → Escanear el QR del simulador →
+   cae en el expediente.
+3. En el simulador, bajar SpO₂ a 87 y **Emitir**: el paciente pasa a crítico y en el
+   dispositivo B salta el Snackbar rojo. Queda en la pestaña Alertas.
+4. Desde el expediente, **+ Nueva orden médica** (solo visible para el rol médico).
+5. **Enfermero** `ENF-001` / `654321` → Inicio → Medicamentos → marcar la dosis:
+   se guardan su ID y la hora en `/ordenes`.
+6. **Farmacéutico** `farmacia@hospital.demo` / `farmacia123` → Farmacia → ajustar stock.
+7. **Administrador** `admin@hospital.demo` / `admin123` → Usuarios → alta de un
+   clínico: la app muestra el código y el PIN generados (no se pueden recuperar
+   después). Con 3 PIN fallidos el usuario queda bloqueado y se desbloquea desde
+   esta misma pantalla.

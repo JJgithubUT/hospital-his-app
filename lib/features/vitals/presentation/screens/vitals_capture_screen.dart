@@ -24,8 +24,10 @@ class VitalsCaptureScreen extends ConsumerWidget {
           onTap: () => context.pop(),
           child: const Icon(Icons.arrow_back_ios, size: 18),
         ),
-        title: Text('Signos Vitales',
-            style: AppTextStyles.ui(size: 15, weight: FontWeight.w700).scaledBy(scale)),
+        title: Text(
+          'Signos Vitales',
+          style: AppTextStyles.ui(size: 15, weight: FontWeight.w700).scaledBy(scale),
+        ),
       ),
       body: ResponsiveBody(
         child: Column(
@@ -49,20 +51,27 @@ class VitalsCaptureScreen extends ConsumerWidget {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: Text(patient.initials,
-                        style: AppTextStyles.mono(size: 12, weight: FontWeight.w700)
-                            .scaledBy(scale)),
+                    child: Text(
+                      patient.initials,
+                      style: AppTextStyles.mono(size: 12, weight: FontWeight.w700).scaledBy(scale),
+                    ),
                   ),
                   Gap(10 * scale),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(patient.name,
-                            style: AppTextStyles.ui(size: 12, weight: FontWeight.w700)
-                                .scaledBy(scale)),
-                        Text('${patient.roomLabel} · ${patient.age} años',
-                            style: AppTextStyles.uiCaption.scaledBy(scale)),
+                        Text(
+                          patient.name,
+                          style: AppTextStyles.ui(
+                            size: 12,
+                            weight: FontWeight.w700,
+                          ).scaledBy(scale),
+                        ),
+                        Text(
+                          '${patient.roomLabel} · ${patient.age} años',
+                          style: AppTextStyles.uiCaption.scaledBy(scale),
+                        ),
                       ],
                     ),
                   ),
@@ -209,13 +218,15 @@ class _VitalRow extends StatelessWidget {
                 RichText(
                   text: TextSpan(
                     text: value,
-                    style: AppTextStyles.mono(size: 18, weight: FontWeight.w700, color: color)
-                        .scaledBy(scale),
+                    style: AppTextStyles.mono(
+                      size: 18,
+                      weight: FontWeight.w700,
+                      color: color,
+                    ).scaledBy(scale),
                     children: [
                       TextSpan(
                         text: '  $unit',
-                        style: AppTextStyles.mono(size: 9, color: AppColors.muted)
-                            .scaledBy(scale),
+                        style: AppTextStyles.mono(size: 9, color: AppColors.muted).scaledBy(scale),
                       ),
                     ],
                   ),
@@ -223,8 +234,7 @@ class _VitalRow extends StatelessWidget {
               ],
             ),
           ),
-          if (alert)
-            Text('↑', style: AppTextStyles.mono(size: 12, color: color).scaledBy(scale)),
+          if (alert) Text('↑', style: AppTextStyles.mono(size: 12, color: color).scaledBy(scale)),
         ],
       ),
     );

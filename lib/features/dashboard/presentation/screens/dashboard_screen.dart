@@ -120,7 +120,11 @@ class DashboardScreen extends ConsumerWidget {
                   _ActionCard(
                     title: 'Signos Vitales',
                     sub: 'Captura rápida',
-                    onTap: () => context.go('/vitals/000-2204-B'),
+                    // Al paciente más urgente; si no hay, a la lista.
+                    onTap: () {
+                      final target = critical.firstOrNull ?? patients.firstOrNull;
+                      context.go(target == null ? '/patients' : '/vitals/${target.id}');
+                    },
                   ),
                   _ActionCard(
                     title: 'Medicamentos',

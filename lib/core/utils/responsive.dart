@@ -16,7 +16,7 @@ class Responsive {
   // ── Breakpoints (ancho lógico en dp) ─────────────────────────────────────
   // watchMax cubre Wear OS Small Round (384dp) y Large Round (450dp).
   static const double watchMax = 450;
-  static const double mobileMax = 600;  // Teléfono
+  static const double mobileMax = 600; // Teléfono
   static const double tabletMax = 1000; // Tablet / plegable / Android TV chico
 
   // Un reloj redondo o cuadrado tiene relación de aspecto ≈ 1:1.
@@ -45,8 +45,7 @@ class Responsive {
   static bool isMobile(BuildContext c) => deviceTypeOf(c) == DeviceType.mobile;
   static bool isTablet(BuildContext c) => deviceTypeOf(c) == DeviceType.tablet;
   static bool isTV(BuildContext c) => deviceTypeOf(c) == DeviceType.tv;
-  static bool isLarge(BuildContext c) =>
-      deviceTypeOf(c) == DeviceType.tablet || isTV(c);
+  static bool isLarge(BuildContext c) => deviceTypeOf(c) == DeviceType.tablet || isTV(c);
 
   /// True si el dispositivo es un reloj con pantalla redonda/cuadrada
   /// (la gran mayoría de los Wear OS actuales, incluido Small Round
@@ -131,8 +130,7 @@ class Responsive {
 
 /// Escala el tamaño de fuente de un [TextStyle] según el dispositivo.
 extension ResponsiveTextStyle on TextStyle {
-  TextStyle scaledBy(double factor) =>
-      copyWith(fontSize: (fontSize ?? 12) * factor);
+  TextStyle scaledBy(double factor) => copyWith(fontSize: (fontSize ?? 12) * factor);
 }
 
 /// Envuelve el contenido de una pantalla: aplica padding adaptable y,
@@ -140,12 +138,7 @@ extension ResponsiveTextStyle on TextStyle {
 /// el ancho máximo para que el diseño no se vea "estirado" ni quede
 /// recortado por el bisel circular del reloj.
 class ResponsiveBody extends StatelessWidget {
-  const ResponsiveBody({
-    super.key,
-    required this.child,
-    this.scrollable = true,
-    this.padding,
-  });
+  const ResponsiveBody({super.key, required this.child, this.scrollable = true, this.padding});
 
   final Widget child;
   final bool scrollable;
@@ -154,11 +147,9 @@ class ResponsiveBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vPad = Responsive.roundSafeVerticalPadding(context);
-    final hPad = padding ??
-        EdgeInsets.symmetric(
-          horizontal: Responsive.screenPadding(context),
-          vertical: vPad,
-        );
+    final hPad =
+        padding ??
+        EdgeInsets.symmetric(horizontal: Responsive.screenPadding(context), vertical: vPad);
 
     Widget content = Padding(padding: hPad, child: child);
 
@@ -166,8 +157,7 @@ class ResponsiveBody extends StatelessWidget {
       content = Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints:
-              BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
+          constraints: BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
           child: content,
         ),
       );
@@ -208,17 +198,18 @@ class _FocusableTapState extends State<FocusableTap> {
   @override
   Widget build(BuildContext context) {
     final isTV = Responsive.isTV(context);
-    final focusColor =
-        widget.focusColor ?? Theme.of(context).colorScheme.primary;
+    final focusColor = widget.focusColor ?? Theme.of(context).colorScheme.primary;
 
     return FocusableActionDetector(
       autofocus: widget.autofocus,
       onShowFocusHighlight: (v) => setState(() => _focused = v),
       actions: {
-        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
-          widget.onTap();
-          return null;
-        }),
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            widget.onTap();
+            return null;
+          },
+        ),
       },
       child: GestureDetector(
         onTap: widget.onTap,

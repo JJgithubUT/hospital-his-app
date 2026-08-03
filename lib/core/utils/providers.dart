@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -255,10 +258,9 @@ class SimulatorController {
       'estado': patientStatusToDb(status),
     });
 
-    await HospitalDb.historialDe(patient.id).push().set({
-      ...vitals.toMap(origen: 'simulador'),
-      'registradoEn': isoNow(),
-    });
+    await HospitalDb.historialDe(
+      patient.id,
+    ).push().set({...vitals.toMap(origen: 'simulador'), 'registradoEn': isoNow()});
 
     for (final alert in alerts) {
       await HospitalDb.alertas.push().set(alert.toMap(patient));
@@ -306,6 +308,31 @@ class MedicationsController {
       'administradoEn': isoNow(),
     });
   }
+
+  /// El médico receta desde el perfil del paciente. Copia nombre de paciente y
+  /// de medicamento en la orden: así el MAR del enfermero se dibuja sin joins.
+  Future<void> prescribe({
+    required Patient patient,
+    required InventoryItem item,
+    required String dose,
+    required DateTime scheduledAt,
+  }) async {
+    await HospitalDb.ordenes.push().set({
+      'pacienteId': patient.id,
+      'pacienteNombre': patient.name.split(' ').first,
+      'habitacion': '${patient.room}${patient.bed}',
+      'medicamentoId': item.id,
+      'medicamento': item.name,
+      'dosis': dose,
+      'via': item.route.name,
+      'horaProgramada': scheduledAt.toIso8601String().split('.').first,
+      'estado': medStatusToDb(MedStatus.pending),
+      'prescritoPor': _ref.read(currentUserProvider)?.id,
+      'prescritoEn': isoNow(),
+      'administradoPor': null,
+      'administradoEn': null,
+    });
+  }
 }
 
 // ── Inventario de farmacia (/inventario) ──────────────────────────────────────
@@ -320,6 +347,28 @@ final inventoryStreamProvider = StreamProvider<List<InventoryItem>>((ref) {
 final inventoryProvider = Provider<List<InventoryItem>>((ref) {
   return ref.watch(inventoryStreamProvider).value ?? const [];
 });
+
+/// US 4.1 — ajuste de stock desde el estante.
+final inventoryControllerProvider = Provider<InventoryController>((ref) {
+  return InventoryController(ref);
+});
+
+class InventoryController {
+  InventoryController(this._ref);
+  final Ref _ref;
+
+  /// Transacción para que dos farmacéuticos tocando el mismo ítem no se pisen.
+  Future<void> adjustStock(String itemId, int delta) async {
+    await HospitalDb.inventario.child(itemId).child('stock').runTransaction((current) {
+      final value = current is int ? current : asInt(current);
+      return Transaction.success(value + delta < 0 ? 0 : value + delta);
+    });
+    await HospitalDb.inventario.child(itemId).update({
+      'actualizadoEn': isoNow(),
+      'actualizadoPor': _ref.read(currentUserProvider)?.id,
+    });
+  }
+}
 
 // ── Alertas (/alertas) ────────────────────────────────────────────────────────
 final alertsStreamProvider = StreamProvider<List<ClinicalAlert>>((ref) {
@@ -341,6 +390,23 @@ final activeAlertsProvider = Provider<List<ClinicalAlert>>((ref) {
   return ref.watch(alertsProvider).where((a) => !a.handled).toList();
 });
 
+final alertsControllerProvider = Provider<AlertsController>((ref) {
+  return AlertsController(ref);
+});
+
+class AlertsController {
+  AlertsController(this._ref);
+  final Ref _ref;
+
+  Future<void> acknowledge(String alertId) async {
+    await HospitalDb.alertas.child(alertId).update({
+      'atendida': true,
+      'atendidaPor': _ref.read(currentUserProvider)?.id,
+      'atendidaEn': isoNow(),
+    });
+  }
+}
+
 // ── Usuarios (/usuarios) — US 1.2 ─────────────────────────────────────────────
 final usersStreamProvider = StreamProvider<List<AppUser>>((ref) {
   return HospitalDb.usuarios.onValue.map(
@@ -349,6 +415,115 @@ final usersStreamProvider = StreamProvider<List<AppUser>>((ref) {
           ..sort((a, b) => a.name.compareTo(b.name)),
   );
 });
+
+final usersProvider = Provider<List<AppUser>>((ref) {
+  return ref.watch(usersStreamProvider).value ?? const [];
+});
+
+final usersControllerProvider = Provider<UsersController>((ref) {
+  return UsersController();
+});
+
+/// Credenciales recién generadas, para mostrárselas al administrador una vez.
+typedef NewCredentials = ({String? code, String? pin, String? email});
+
+class UsersController {
+  static const _prefixes = {
+    UserRole.medico: 'MED',
+    UserRole.enfermero: 'ENF',
+    UserRole.administrador: 'ADM',
+    UserRole.farmaceutico: 'FAR',
+  };
+
+  bool isClinical(UserRole role) => role == UserRole.medico || role == UserRole.enfermero;
+
+  /// Un `push()` basta: sin Firebase Auth no hay riesgo de cerrar la sesión del
+  /// administrador, que era el motivo de la Cloud Function del diseño original.
+  Future<NewCredentials> create({
+    required String name,
+    required UserRole role,
+    String? email,
+    String? password,
+  }) async {
+    final random = Random();
+    final clinical = isClinical(role);
+
+    // Código legible y PIN de 6 dígitos, autogenerados (US 1.2).
+    final code = clinical ? '${_prefixes[role]}-${(random.nextInt(900) + 100)}' : null;
+    final pin = clinical ? List.generate(6, (_) => random.nextInt(10)).join() : null;
+
+    await HospitalDb.usuarios.push().set({
+      'nombre': name,
+      'rol': role.name,
+      'activo': true,
+      if (clinical) ...{'codigo': code, 'pin': pin, 'bloqueado': false, 'intentosFallidos': 0},
+      if (!clinical) ...{'email': email?.trim().toLowerCase(), 'password': password},
+      'creadoEn': isoNow(),
+    });
+
+    return (code: code, pin: pin, email: email);
+  }
+
+  Future<void> setActive(String uid, bool active) async {
+    await HospitalDb.usuarios.child(uid).update({'activo': active});
+  }
+
+  /// Desbloquea a un clínico que agotó sus 3 intentos de PIN.
+  Future<void> unblock(String uid) async {
+    await HospitalDb.usuarios.child(uid).update({'bloqueado': false, 'intentosFallidos': 0});
+  }
+}
+
+// ── Admisión de pacientes (US 2.1) ────────────────────────────────────────────
+final patientsControllerProvider = Provider<PatientsController>((ref) {
+  return PatientsController(ref);
+});
+
+class PatientsController {
+  PatientsController(this._ref);
+  final Ref _ref;
+
+  /// Crea el expediente y devuelve el `patientId`, que es también el contenido
+  /// del QR. El ID se arma legible (`204B-517`) para que sirva en pantalla.
+  Future<String> admit({
+    required String name,
+    required int age,
+    required String room,
+    required String bed,
+    required String diagnosis,
+  }) async {
+    final user = _ref.read(currentUserProvider);
+    final id = '$room${bed.toUpperCase()}-${Random().nextInt(900) + 100}';
+
+    await HospitalDb.pacientes.child(id).set({
+      'id': id,
+      'nombre': name,
+      'edad': age,
+      'habitacion': room,
+      'cama': bed.toUpperCase(),
+      'diagnosticos': [diagnosis],
+      'estado': patientStatusToDb(PatientStatus.stable),
+      'medicoAsignadoId': user?.id,
+      'medicoAsignado': user?.name,
+      'activo': true,
+      // Auditoría: quién creó el expediente (US 2.1).
+      'creadoPor': user?.id,
+      'creadoEn': isoNow(),
+      'signosActuales': {
+        'hr': 0,
+        'spo2': 0,
+        'sistolica': 0,
+        'diastolica': 0,
+        'temperatura': 0,
+        'frecuenciaRespiratoria': 0,
+        'actualizadoEn': isoNow(),
+        'origen': 'admision',
+      },
+    });
+
+    return id;
+  }
+}
 
 // ── Nav shell index ───────────────────────────────────────────────────────────
 final shellIndexProvider = StateProvider<int>((_) => 0);

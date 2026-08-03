@@ -6,7 +6,11 @@ import 'package:new_flutter_test/features/patients/presentation/screens/patients
 import 'package:new_flutter_test/features/patients/presentation/screens/patient_detail_screen.dart';
 import 'package:new_flutter_test/features/vitals/presentation/screens/vitals_capture_screen.dart';
 import 'package:new_flutter_test/features/medications/presentation/screens/medications_checklist_screen.dart';
+import 'package:new_flutter_test/features/admin/presentation/screens/users_screen.dart';
 import 'package:new_flutter_test/features/alerts/presentation/screens/alert_detail_screen.dart';
+import 'package:new_flutter_test/features/alerts/presentation/screens/alerts_list_screen.dart';
+import 'package:new_flutter_test/features/patients/presentation/screens/admission_screen.dart';
+import 'package:new_flutter_test/features/pharmacy/presentation/screens/inventory_screen.dart';
 import 'package:new_flutter_test/features/scanner/presentation/screens/scan_screen.dart';
 import 'package:new_flutter_test/features/simulator/presentation/screens/simulator_entry_screen.dart';
 import 'package:new_flutter_test/features/simulator/presentation/screens/simulator_panel_screen.dart';
@@ -64,6 +68,10 @@ final router = GoRouter(
         ),
         GoRoute(path: '/medications', builder: (_, __) => const MedicationsChecklistScreen()),
         GoRoute(path: '/scan', builder: (_, __) => const ScanScreen()),
+        GoRoute(path: '/alerts', builder: (_, __) => const AlertsListScreen()),
+        GoRoute(path: '/admission', builder: (_, __) => const AdmissionScreen()),
+        GoRoute(path: '/inventory', builder: (_, __) => const InventoryScreen()),
+        GoRoute(path: '/users', builder: (_, __) => const UsersScreen()),
         GoRoute(
           path: '/alert/:patientId',
           builder: (context, state) {

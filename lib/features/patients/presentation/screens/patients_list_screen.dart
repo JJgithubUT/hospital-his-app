@@ -32,6 +32,23 @@ class _PatientsListState extends ConsumerState<PatientsListScreen> {
     final useGrid = columns > 1;
 
     return Scaffold(
+      // US 2.1: admisión express desde cualquier punto del hospital.
+      floatingActionButton: isWatch
+          ? null
+          : FloatingActionButton.extended(
+              backgroundColor: AppColors.pink,
+              foregroundColor: const Color(0xFF141414),
+              onPressed: () => context.go('/admission'),
+              icon: const Icon(Icons.person_add_alt_1, size: 18),
+              label: Text(
+                'Admitir',
+                style: AppTextStyles.ui(
+                  size: 12,
+                  weight: FontWeight.w700,
+                  color: const Color(0xFF141414),
+                ),
+              ),
+            ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,8 +63,7 @@ class _PatientsListState extends ConsumerState<PatientsListScreen> {
                   children: [
                     TextSpan(
                       text: '(${patients.length})',
-                      style: AppTextStyles.mono(size: 13, color: AppColors.muted)
-                          .scaledBy(scale),
+                      style: AppTextStyles.mono(size: 13, color: AppColors.muted).scaledBy(scale),
                     ),
                   ],
                 ),
@@ -118,8 +134,7 @@ class _PatientsListState extends ConsumerState<PatientsListScreen> {
               child: Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
-                  constraints:
-                      BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
+                  constraints: BoxConstraints(maxWidth: Responsive.maxContentWidth(context)),
                   child: useGrid
                       ? GridView.builder(
                           padding: EdgeInsets.symmetric(horizontal: hPad),
@@ -154,10 +169,10 @@ class _PatientCard extends StatelessWidget {
   final Patient patient;
 
   Color get _borderColor => switch (patient.status) {
-        PatientStatus.critical => AppColors.red,
-        PatientStatus.attention => AppColors.yellow,
-        PatientStatus.stable => AppColors.border,
-      };
+    PatientStatus.critical => AppColors.red,
+    PatientStatus.attention => AppColors.yellow,
+    PatientStatus.stable => AppColors.border,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -185,8 +200,7 @@ class _PatientCard extends StatelessWidget {
                     children: [
                       Text(
                         patient.name,
-                        style: AppTextStyles.ui(size: 11, weight: FontWeight.w700)
-                            .scaledBy(scale),
+                        style: AppTextStyles.ui(size: 11, weight: FontWeight.w700).scaledBy(scale),
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
@@ -231,11 +245,7 @@ class _PatientCard extends StatelessWidget {
 
 // ── Filter chip ───────────────────────────────────────────────────────────────
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
+  const _FilterChip({required this.label, required this.active, required this.onTap});
 
   final String label;
   final bool active;

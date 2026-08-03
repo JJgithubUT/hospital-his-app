@@ -14,8 +14,7 @@ class MedicationsChecklistScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final meds = ref.watch(medicationsProvider);
     final controller = ref.read(medicationsControllerProvider);
-    final administered =
-        meds.where((m) => m.status == MedStatus.administered).length;
+    final administered = meds.where((m) => m.status == MedStatus.administered).length;
     final total = meds.length;
     final progress = total == 0 ? 0.0 : administered / total;
     final scale = Responsive.scale(context);
@@ -30,13 +29,13 @@ class MedicationsChecklistScreen extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Medicamentos',
-                      style: AppTextStyles.ui(size: 16, weight: FontWeight.w700)
-                          .scaledBy(scale)),
+                  Text(
+                    'Medicamentos',
+                    style: AppTextStyles.ui(size: 16, weight: FontWeight.w700).scaledBy(scale),
+                  ),
                   Text(
                     'Turno 08–16h',
-                    style: AppTextStyles.mono(size: 11, color: AppColors.yellow)
-                        .scaledBy(scale),
+                    style: AppTextStyles.mono(size: 11, color: AppColors.yellow).scaledBy(scale),
                   ),
                 ],
               ),
@@ -61,12 +60,16 @@ class MedicationsChecklistScreen extends ConsumerWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Progreso del turno',
-                                style: AppTextStyles.uiCaption.scaledBy(scale)),
+                            Text(
+                              'Progreso del turno',
+                              style: AppTextStyles.uiCaption.scaledBy(scale),
+                            ),
                             Text(
                               '$administered / $total',
-                              style: AppTextStyles.mono(size: 11, color: AppColors.green)
-                                  .scaledBy(scale),
+                              style: AppTextStyles.mono(
+                                size: 11,
+                                color: AppColors.green,
+                              ).scaledBy(scale),
                             ),
                           ],
                         ),
@@ -143,8 +146,10 @@ class MedicationsChecklistScreen extends ConsumerWidget {
                           child: Text(
                             'Escanear pulsera QR',
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.ui(size: 11, color: AppColors.muted)
-                                .scaledBy(scale),
+                            style: AppTextStyles.ui(
+                              size: 11,
+                              color: AppColors.muted,
+                            ).scaledBy(scale),
                           ),
                         ),
                       ),
@@ -162,21 +167,17 @@ class MedicationsChecklistScreen extends ConsumerWidget {
 
 // ── Med row ───────────────────────────────────────────────────────────────────
 class _MedRow extends StatelessWidget {
-  const _MedRow({
-    required this.med,
-    required this.done,
-    this.onCheck,
-  });
+  const _MedRow({required this.med, required this.done, this.onCheck});
 
   final Medication med;
   final bool done;
   final VoidCallback? onCheck;
 
   String get _routeLabel => switch (med.route) {
-        MedRoute.oral => 'Oral',
-        MedRoute.iv => 'IV',
-        MedRoute.sc => 'SC',
-      };
+    MedRoute.oral => 'Oral',
+    MedRoute.iv => 'IV',
+    MedRoute.sc => 'SC',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -186,9 +187,7 @@ class _MedRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           bottom: const BorderSide(color: AppColors.border),
-          left: done
-              ? BorderSide.none
-              : const BorderSide(color: AppColors.pink, width: 3),
+          left: done ? BorderSide.none : const BorderSide(color: AppColors.pink, width: 3),
         ),
       ),
       child: Padding(
@@ -203,10 +202,7 @@ class _MedRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: done ? AppColors.green : Colors.transparent,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: done ? AppColors.green : AppColors.muted,
-                  width: 2,
-                ),
+                border: Border.all(color: done ? AppColors.green : AppColors.muted, width: 2),
               ),
               child: done
                   ? Icon(Icons.check, size: 10 * scale, color: const Color(0xFF141414))

@@ -44,16 +44,14 @@ class AppTextStyles {
     double size = 12,
     FontWeight weight = FontWeight.w400,
     Color color = AppColors.white,
-  }) =>
-      GoogleFonts.spaceMono(fontSize: size, fontWeight: weight, color: color);
+  }) => GoogleFonts.spaceMono(fontSize: size, fontWeight: weight, color: color);
 
   // Tipo de letra para el diseño normal (Syne)
   static TextStyle ui({
     double size = 12,
     FontWeight weight = FontWeight.w400,
     Color color = AppColors.white,
-  }) =>
-      GoogleFonts.syne(fontSize: size, fontWeight: weight, color: color);
+  }) => GoogleFonts.syne(fontSize: size, fontWeight: weight, color: color);
 
   // Estilos ya listos para usar en textos específicos
   static final monoLabel = mono(size: 9, color: AppColors.muted);
@@ -70,73 +68,71 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get dark => ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppColors.bg, // Color de fondo de la app
-        
-        // Paleta de colores general
-        colorScheme: const ColorScheme.dark(
-          surface: AppColors.surface,
-          primary: AppColors.pink,
-          secondary: AppColors.green,
-          error: AppColors.red,
-          onSurface: AppColors.white,
-        ),
-        
-        // Configuración de las letras para toda la app
-        textTheme: GoogleFonts.syneTextTheme(ThemeData.dark().textTheme)
-            .apply(bodyColor: AppColors.white, displayColor: AppColors.white),
-        
-        dividerColor: AppColors.border,
-        cardColor: AppColors.surface2,
-        
-        // Diseño de las tarjetas (Cards)
-        cardTheme: const CardThemeData(
-          color: AppColors.surface2,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(10)),
-          ),
-        ),
-        
-        // Diseño de la barra de navegación de abajo
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: AppColors.surface,
-          selectedItemColor: AppColors.pink,
-          unselectedItemColor: AppColors.muted,
-          type: BottomNavigationBarType.fixed,
-          elevation: 0,
-        ),
-        
-        // Diseño de la barra superior (AppBar)
-        appBarTheme: AppBarTheme(
-          backgroundColor: AppColors.bg,
-          elevation: 0,
-          centerTitle: false,
-          titleTextStyle: AppTextStyles.ui(size: 16, weight: FontWeight.w700),
-          iconTheme: const IconThemeData(color: AppColors.white),
-        ),
-        
-        // Diseño de los cuadros de texto para escribir (Inputs)
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: AppColors.surface2,
-          
-          // Borde normal
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.border),
-          ),
-          // Borde cuando no se está usando
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.border),
-          ),
-          // Borde cuando el usuario hace clic para escribir
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppColors.pink),
-          ),
-        ),
-      );
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: AppColors.bg, // Color de fondo de la app
+    // Paleta de colores general
+    colorScheme: const ColorScheme.dark(
+      surface: AppColors.surface,
+      primary: AppColors.pink,
+      secondary: AppColors.green,
+      error: AppColors.red,
+      onSurface: AppColors.white,
+    ),
+
+    // Configuración de las letras para toda la app
+    textTheme: GoogleFonts.syneTextTheme(
+      ThemeData.dark().textTheme,
+    ).apply(bodyColor: AppColors.white, displayColor: AppColors.white),
+
+    dividerColor: AppColors.border,
+    cardColor: AppColors.surface2,
+
+    // Diseño de las tarjetas (Cards)
+    cardTheme: const CardThemeData(
+      color: AppColors.surface2,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+    ),
+
+    // Diseño de la barra de navegación de abajo
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: AppColors.surface,
+      selectedItemColor: AppColors.pink,
+      unselectedItemColor: AppColors.muted,
+      type: BottomNavigationBarType.fixed,
+      elevation: 0,
+    ),
+
+    // Diseño de la barra superior (AppBar)
+    appBarTheme: AppBarTheme(
+      backgroundColor: AppColors.bg,
+      elevation: 0,
+      centerTitle: false,
+      titleTextStyle: AppTextStyles.ui(size: 16, weight: FontWeight.w700),
+      iconTheme: const IconThemeData(color: AppColors.white),
+    ),
+
+    // Diseño de los cuadros de texto para escribir (Inputs)
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.surface2,
+
+      // Borde normal
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      // Borde cuando no se está usando
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      // Borde cuando el usuario hace clic para escribir
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.pink),
+      ),
+    ),
+  );
 }

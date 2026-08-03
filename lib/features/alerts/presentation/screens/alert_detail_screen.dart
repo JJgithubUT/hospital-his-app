@@ -37,8 +37,11 @@ class AlertDetailScreen extends ConsumerWidget {
                   Gap(6 * scale),
                   Text(
                     'ALERTA CRÍTICA',
-                    style: AppTextStyles.mono(size: 11, weight: FontWeight.w700, color: AppColors.red)
-                        .scaledBy(scale),
+                    style: AppTextStyles.mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: AppColors.red,
+                    ).scaledBy(scale),
                   ),
                 ],
               ),
@@ -66,8 +69,10 @@ class AlertDetailScreen extends ConsumerWidget {
                         children: [
                           Text(
                             '${patient.roomLabel} — CAMA ${patient.bed}',
-                            style: AppTextStyles.ui(size: 13, weight: FontWeight.w700)
-                                .scaledBy(scale),
+                            style: AppTextStyles.ui(
+                              size: 13,
+                              weight: FontWeight.w700,
+                            ).scaledBy(scale),
                           ),
                           Gap(2 * scale),
                           Text(patient.name, style: AppTextStyles.uiCaption.scaledBy(scale)),
@@ -75,13 +80,14 @@ class AlertDetailScreen extends ConsumerWidget {
                           Text(
                             'SpO₂: ${patient.vitals.spo2}%',
                             style: AppTextStyles.mono(
-                                    size: 28, weight: FontWeight.w700, color: AppColors.red)
-                                .scaledBy(scale),
+                              size: 28,
+                              weight: FontWeight.w700,
+                              color: AppColors.red,
+                            ).scaledBy(scale),
                           ),
                           Text(
                             'Por debajo del umbral',
-                            style: AppTextStyles.ui(size: 11, color: AppColors.red)
-                                .scaledBy(scale),
+                            style: AppTextStyles.ui(size: 11, color: AppColors.red).scaledBy(scale),
                           ),
                         ],
                       ),
@@ -135,8 +141,10 @@ class AlertDetailScreen extends ConsumerWidget {
                                 'ATENDER',
                                 textAlign: TextAlign.center,
                                 style: AppTextStyles.ui(
-                                        size: 11, weight: FontWeight.w700, color: Colors.white)
-                                    .scaledBy(scale),
+                                  size: 11,
+                                  weight: FontWeight.w700,
+                                  color: Colors.white,
+                                ).scaledBy(scale),
                               ),
                             ),
                           ),
@@ -155,8 +163,10 @@ class AlertDetailScreen extends ConsumerWidget {
                               child: Text(
                                 'DIFERIR',
                                 textAlign: TextAlign.center,
-                                style: AppTextStyles.ui(size: 11, color: AppColors.muted)
-                                    .scaledBy(scale),
+                                style: AppTextStyles.ui(
+                                  size: 11,
+                                  color: AppColors.muted,
+                                ).scaledBy(scale),
                               ),
                             ),
                           ),
