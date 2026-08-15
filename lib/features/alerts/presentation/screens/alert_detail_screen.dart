@@ -29,7 +29,7 @@ class AlertDetailScreen extends ConsumerWidget {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => context.pop(),
+                    onTap: () => context.go('/alerts'),
                     child: const Icon(Icons.arrow_back_ios, size: 18, color: AppColors.red),
                   ),
                   Gap(8 * scale),
@@ -152,7 +152,7 @@ class AlertDetailScreen extends ConsumerWidget {
                         Gap(8 * scale),
                         Expanded(
                           child: FocusableTap(
-                            onTap: () => context.pop(),
+                            onTap: () => context.go('/alerts'),
                             borderRadius: 8,
                             child: Container(
                               padding: EdgeInsets.symmetric(vertical: 12 * scale),

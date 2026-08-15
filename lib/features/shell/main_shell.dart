@@ -6,6 +6,7 @@ import 'package:new_flutter_test/core/utils/models.dart';
 import 'package:new_flutter_test/core/utils/providers.dart';
 import 'package:new_flutter_test/core/utils/responsive.dart';
 import 'package:new_flutter_test/features/alerts/presentation/widgets/alert_watcher.dart';
+import 'package:new_flutter_test/features/auth/presentation/widgets/profile_sheet.dart';
 
 typedef _Tab = ({IconData icon, IconData activeIcon, String label, String path});
 
@@ -97,14 +98,14 @@ class MainShell extends ConsumerWidget {
 }
 
 // ── Móvil: barra inferior clásica ─────────────────────────────────────────────
-class _MobileShell extends StatelessWidget {
+class _MobileShell extends ConsumerWidget {
   const _MobileShell({required this.child, required this.tabs, required this.currentIndex});
   final Widget child;
   final List<_Tab> tabs;
   final int currentIndex;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: child,
       bottomNavigationBar: Container(
@@ -117,21 +118,30 @@ class _MobileShell extends StatelessWidget {
           child: SizedBox(
             height: 56,
             child: Row(
-              children: List.generate(tabs.length, (i) {
-                final tab = tabs[i];
-                final active = currentIndex == i;
-                return Expanded(
+              children: [
+                ...List.generate(tabs.length, (i) {
+                  final tab = tabs[i];
+                  final active = currentIndex == i;
+                  return Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.go(tab.path),
+                      child: Icon(
+                        active ? tab.activeIcon : tab.icon,
+                        color: active ? AppColors.pink : AppColors.muted,
+                        size: 22,
+                      ),
+                    ),
+                  );
+                }),
+                Expanded(
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.go(tab.path),
-                    child: Icon(
-                      active ? tab.activeIcon : tab.icon,
-                      color: active ? AppColors.pink : AppColors.muted,
-                      size: 22,
-                    ),
+                    onTap: () => showProfileSheet(context),
+                    child: const Icon(Icons.account_circle_outlined, color: AppColors.muted, size: 22),
                   ),
-                );
-              }),
+                ),
+              ],
             ),
           ),
         ),
@@ -143,14 +153,14 @@ class _MobileShell extends StatelessWidget {
 // ── Reloj inteligente: sin barra inferior permanente (no hay espacio) ────────
 // Se muestra una tira compacta de iconos arriba (tamaño mínimo táctil de
 // una esfera de reloj) y el resto de la pantalla es contenido.
-class _WatchShell extends StatelessWidget {
+class _WatchShell extends ConsumerWidget {
   const _WatchShell({required this.child, required this.tabs, required this.currentIndex});
   final Widget child;
   final List<_Tab> tabs;
   final int currentIndex;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final hPad = Responsive.screenPadding(context);
     return Scaffold(
       body: SafeArea(
@@ -162,18 +172,24 @@ class _WatchShell extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: hPad + 6),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(tabs.length, (i) {
-                    final tab = tabs[i];
-                    final active = currentIndex == i;
-                    return GestureDetector(
-                      onTap: () => context.go(tab.path),
-                      child: Icon(
-                        active ? tab.activeIcon : tab.icon,
-                        color: active ? AppColors.pink : AppColors.muted,
-                        size: 15,
-                      ),
-                    );
-                  }),
+                  children: [
+                    ...List.generate(tabs.length, (i) {
+                      final tab = tabs[i];
+                      final active = currentIndex == i;
+                      return GestureDetector(
+                        onTap: () => context.go(tab.path),
+                        child: Icon(
+                          active ? tab.activeIcon : tab.icon,
+                          color: active ? AppColors.pink : AppColors.muted,
+                          size: 15,
+                        ),
+                      );
+                    }),
+                    GestureDetector(
+                      onTap: () => showProfileSheet(context),
+                      child: const Icon(Icons.account_circle_outlined, color: AppColors.muted, size: 15),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -186,7 +202,7 @@ class _WatchShell extends StatelessWidget {
 }
 
 // ── Tablet / TV: riel lateral navegable con foco (D-pad / control remoto) ────
-class _RailShell extends StatelessWidget {
+class _RailShell extends ConsumerWidget {
   const _RailShell({
     required this.child,
     required this.tabs,
@@ -200,7 +216,7 @@ class _RailShell extends StatelessWidget {
   final bool extended;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: Row(
         children: [
@@ -230,6 +246,22 @@ class _RailShell extends StatelessWidget {
                   label: Text(tab.label),
                 ),
             ],
+            trailing: Expanded(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: GestureDetector(
+                    onTap: () => showProfileSheet(context),
+                    child: const Icon(
+                      Icons.account_circle_outlined,
+                      color: AppColors.muted,
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
           const VerticalDivider(width: 1, color: AppColors.border),
           Expanded(child: child),

@@ -7,6 +7,7 @@ import 'package:new_flutter_test/core/utils/models.dart';
 import 'package:new_flutter_test/core/utils/providers.dart';
 import 'package:new_flutter_test/core/utils/responsive.dart';
 import 'package:new_flutter_test/core/utils/widgets.dart';
+import 'package:new_flutter_test/features/auth/presentation/widgets/profile_sheet.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -57,18 +58,22 @@ class DashboardScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Container(
-                    width: 36 * scale,
-                    height: 36 * scale,
-                    decoration: const BoxDecoration(color: AppColors.pink, shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: Text(
-                      user?.initials ?? '··',
-                      style: AppTextStyles.ui(
-                        size: 13,
-                        weight: FontWeight.w700,
-                        color: const Color(0xFF141414),
-                      ).scaledBy(scale),
+                  FocusableTap(
+                    onTap: () => showProfileSheet(context),
+                    borderRadius: 18,
+                    child: Container(
+                      width: 36 * scale,
+                      height: 36 * scale,
+                      decoration: const BoxDecoration(color: AppColors.pink, shape: BoxShape.circle),
+                      alignment: Alignment.center,
+                      child: Text(
+                        user?.initials ?? '··',
+                        style: AppTextStyles.ui(
+                          size: 13,
+                          weight: FontWeight.w700,
+                          color: const Color(0xFF141414),
+                        ).scaledBy(scale),
+                      ),
                     ),
                   ),
                 ],
